@@ -210,9 +210,11 @@ DOMAIN_LIST = [
     "https://anime-sama.eu/",
 ]
 
-# Marqueurs du design 2025 (cards du catalogue). Utilisés uniquement pour
-# l'observabilité (log + dump debug) — plus pour la décision de vie/mort.
-CARD_MARKERS = ['class="card-title"', "catalog-card", "card-base"]
+# Marqueurs des designs 2024-2025 (cards du catalogue). Utilisés uniquement
+# pour l'observabilité (log + dump debug) — plus pour la décision de vie/mort.
+# as-carte-oeuvre / as-drapeau = design 2025 (dumps du run du 2026-11-28).
+CARD_MARKERS = ['class="card-title"', "catalog-card", "card-base",
+                "as-carte-oeuvre", "as-drapeau"]
 
 
 # ==================================================================
@@ -490,9 +492,31 @@ class ScraperClient:
 # V2.16 — Détection de domaine design-indépendante
 # ------------------------------------------------------------------
 def _is_cf_challenge(text: str) -> bool:
-    t = text.lower()
-    return ("just a moment" in t or "attention required" in t
-            or "challenge-platform" in t or "cf-browser-verification" in t)
+    """V2.18 — challenge CF UNIQUEMENT si page petite (< 8 Ko) ou titre CF.
+
+    V2.16 appliquait les marqueurs à la PAGE ENTIÈRE : or CF injecte désormais
+    <script src="/cdn-cgi/challenge-platform/..."> dans TOUTES les pages
+    servies (Bot Fight Mode / challenge déjà résolu) → le marqueur apparaît
+    dans les vraies pages 200 de 300-600 Ko et _page_alive les rejetait
+    (run du 2026-11-28 : la page rejetée portait le vrai titre
+    « Catalogue | Anime-Sama » + 48 cartes as-carte-* → faux positif).
+    Règle alignée sur ScraperClient.get (V2.17) : marqueurs structurels
+    (challenge-platform, cf_chl_, cf-turnstile...) = challenge UNIQUEMENT si
+    page < 8 Ko (les vraies pages font 40-600 Ko, les pages CF 4-20 Ko) ;
+    les titres de challenge (« Just a moment », « Attention Required »)
+    restent disqualifiants quelle que soit la taille.
+    """
+    if not text:
+        return False
+    t = text[:8000].lower()
+    if "just a moment" in t or "attention required" in t:
+        return True
+    if len(text) >= 8000:
+        return False
+    return ("challenge-platform" in t or "cf_chl_" in t
+            or "cf-turnstile" in t or "cf-browser-verification" in t
+            or "checking your browser" in t
+            or "verifying you are human" in t)
 
 
 def _page_alive(html: str) -> bool:
@@ -741,10 +765,123 @@ def parse_catalogue_page(html: str, site_url: str) -> list[dict]:
             "synopsis": synopsis,
         })
     if not results:
+        # V2.19 — design 2025 (as-carte-*), classes authentiques capturées
+        # dans les dumps du run du 2026-11-28 (page servie en 200)
+        results = _parse_catalogue_2025(html, site_url)
+    if not results:
         # V2.16 — le redesign a pu renommer les classes des cards :
         # on tente l'extraction générique par liens /catalogue/<slug>/
         results = _parse_catalogue_generic(html, site_url)
     return results
+
+
+def _lang_from_flaglike(text: str) -> str | None:
+    """V2.19 — token langue -> libellé DB. 'vostfr' testé AVANT 'vf' AVANT 'fr'
+    (les sous-chaînes se recouvrent : 'vostfr' contient 'fr')."""
+    t = (text or "").lower()
+    if not t:
+        return None
+    for token, lang in (("vostfr", "VOSTFR"), ("vost", "VOSTFR"),
+                        ("vf", "VF"), ("jp", "VOSTFR"), ("fr", "VF"),
+                        ("vqc", "VQC"), ("vcn", "VCN"), ("vkr", "VKR"),
+                        ("va", "VASTFR")):
+        if token in t:
+            return lang
+    return None
+
+
+def _parse_catalogue_2025(html: str, site_url: str) -> list[dict]:
+    """V2.19 — parser du design 2025 (classes as-carte-* / as-drapeau / as-badge-*).
+
+    Classes authentiques issues des dumps debug_catalogue_* du run du
+    2026-11-28 (page /catalogue/ authentique servie en 200 par le runner) :
+    as-carte-oeuvre(48), as-carte-lien(48), as-carte-titre(48),
+    as-carte-image(48), as-carte-badges(48), as-carte-texte(48),
+    as-drapeau(58), as-badge-anime(32), as-badge-webtoon(16).
+    Le markup INTERNE des cartes n'est pas observable dans le dump (liste de
+    classes seulement) → extraction défensive : nom (as-carte-titre / img
+    alt / texte du lien), image (img src|data-src, sinon CDN jsdelivr),
+    catégorie (as-badge-anime|webtoon), langues (as-drapeau : title/alt/
+    src/texte des descendants). Dégradation silencieuse : 0 carte -> le
+    fallback générique prend le relais.
+    """
+    out: list[dict] = []
+    seen: set[str] = set()
+    soup = BeautifulSoup(html, "lxml")
+    for card in soup.find_all(class_="as-carte-oeuvre"):
+        link = card.find("a", class_="as-carte-lien", href=True) \
+            or card.find("a", href=True)
+        if not link:
+            continue
+        href = urljoin(site_url, link["href"].strip())
+        p = urlparse(href)
+        m = re.fullmatch(r"/catalogue/([^/?#]+)", p.path.rstrip("/"))
+        if not m:
+            continue
+        slug = m.group(1)
+        if not slug or slug.lower() in ("page", "search"):
+            continue
+        url = f"{p.scheme}://{p.netloc}/catalogue/{slug}/"
+        if url in seen:
+            continue
+        seen.add(url)
+
+        name = ""
+        title_tag = card.find(class_="as-carte-titre")
+        if title_tag:
+            name = title_tag.get_text(strip=True)
+        img = None
+        if not name:
+            img = card.find("img")
+            if img:
+                name = (img.get("alt") or img.get("title") or "").strip()
+        if not name:
+            name = link.get_text(strip=True)
+        if not name:
+            name = slug.replace("-", " ").title()
+
+        image_url = ""
+        img_zone = card.find(class_="as-carte-image") or card
+        img = img_zone.find("img")
+        if img:
+            image_url = img.get("src") or img.get("data-src") or ""
+            if image_url:
+                image_url = urljoin(site_url, image_url)
+        if not image_url:
+            image_url = (f"https://cdn.jsdelivr.net/gh/Anime-Sama/IMG@img"
+                         f"/contenu/{slug}.jpg")
+
+        categories_clean = set()
+        if card.find(class_="as-badge-webtoon"):
+            categories_clean.add("Webtoon")
+        elif card.find(class_="as-badge-anime"):
+            categories_clean.add("Anime")
+
+        languages = set()
+        for flag in card.find_all(class_="as-drapeau"):
+            img_el = flag if flag.name == "img" else flag.find("img")
+            candidates = [flag.get("title", ""), flag.get("alt", ""),
+                          flag.get_text(strip=True)]
+            if img_el:
+                candidates += [img_el.get("title", ""), img_el.get("alt", ""),
+                               img_el.get("src", ""), img_el.get("data-src", "")]
+            for cand in candidates:
+                lang = _lang_from_flaglike(cand)
+                if lang:
+                    languages.add(lang)
+                    break
+
+        out.append({
+            "url": url,
+            "image_url": image_url,
+            "name": name,
+            "alternative_names": [],
+            "genres": [],
+            "categories": categories_clean,
+            "languages": languages,
+            "synopsis": "",
+        })
+    return out
 
 
 def _parse_catalogue_generic(html: str, site_url: str) -> list[dict]:
