@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tests unitaires des parseurs du scraper AnimeZone (V2.20).
+"""Tests unitaires des parseurs du scraper AnimeZone (V2.23).
 
 Objectif : RÉSILIENCE AU REDESIGN — si anime-sama change son front-end,
 ces tests valident :
@@ -14,10 +14,13 @@ ces tests valident :
 Lancement : python3 -m unittest tests.test_parsers -v
             (depuis la racine du repo Data_Update)
 """
+import asyncio
 import json
 import os
 import sys
 import unittest
+from contextlib import contextmanager
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -447,6 +450,107 @@ class TestBddScript(unittest.TestCase):
         js = 'var eps1=["https://a/1.html","https://a/2.html"];'
         eps = scrap.parse_players_from_js(js)
         self.assertEqual(eps, [["https://a/1.html"], ["https://a/2.html"]])
+
+
+# ── V2.23 — résolution lien:<id> (get_raw, fail-fast, 429, jeton expiré) ──
+
+class _FakeLienClient:
+    """get_raw() programmable : réponses (statut, corps) dans l'ordre."""
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    async def get_raw(self, url, *, referer=None, extra_headers=None,
+                      session=None, allow_redirects=False):
+        self.calls.append({
+            "url": url, "referer": referer,
+            "headers": dict(extra_headers or {}),
+            "session": session, "allow_redirects": allow_redirects,
+        })
+        if not self.responses:
+            return 200, ""
+        return self.responses.pop(0)
+
+
+@contextmanager
+def _no_sleep():
+    """Neutralise les attentes (pacing + backoff 429) pour des tests rapides."""
+    with mock.patch.object(scrap, "_LIEN_RESOLVE_SLEEP", 0), \
+         mock.patch.object(scrap.asyncio, "sleep",
+                           new=mock.AsyncMock(return_value=None)):
+        yield
+
+
+class TestLienResolveV223(unittest.TestCase):
+    PAGE = "https://anime-sama.tv/catalogue/x/saison1/vostfr/"
+
+    def _run(self, client, refs, token="tok", session=None):
+        with _no_sleep():
+            return asyncio.run(scrap._resolve_lien_refs(
+                client, self.PAGE, refs, token, session=session))
+
+    def test_succes_headers_session_et_no_redirect(self):
+        client = _FakeLienClient(
+            [(200, '{"u":"https://video.example/embed/1"}')])
+        resolved, expire = self._run(client, {"345919"}, session="SESSION_PAGE")
+        self.assertEqual(resolved, {"345919": "https://video.example/embed/1"})
+        self.assertFalse(expire)
+        call = client.calls[0]
+        self.assertEqual(call["referer"], self.PAGE)
+        self.assertEqual(call["session"], "SESSION_PAGE")
+        self.assertFalse(call["allow_redirects"])     # fork : 3xx = erreur
+        self.assertEqual(call["headers"].get("X-Requested-With"),
+                         "XMLHttpRequest")
+
+    def test_403_fail_fast_apres_3_echecs_consecutifs(self):
+        client = _FakeLienClient([(403, "Forbidden")] * 10)
+        resolved, expire = self._run(client, {str(i) for i in range(10)})
+        self.assertEqual(resolved, {})
+        self.assertFalse(expire)
+        # CI V2.22 : 10 refs × 9 requêtes = 90 appels ; V2.23 : 3 puis stop
+        self.assertEqual(len(client.calls), scrap._LIEN_FAIL_FAST)
+
+    def test_429_backoff_puis_succes(self):
+        client = _FakeLienClient([(429, ""), (200, '{"u":"https://v.example/1"}')])
+        resolved, expire = self._run(client, {"7"})
+        self.assertEqual(resolved, {"7": "https://v.example/1"})
+        self.assertFalse(expire)
+        self.assertEqual(len(client.calls), 2)
+
+    def test_erreur_jeton_expire_flag_pour_refresh(self):
+        client = _FakeLienClient([(200, '{"erreur":"jeton expire"}')])
+        resolved, expire = self._run(client, {"1"})
+        self.assertEqual(resolved, {})
+        self.assertTrue(expire)
+
+    def test_redirect_302_non_suivi(self):
+        client = _FakeLienClient([(302, "")])
+        resolved, expire = self._run(client, {"1"})
+        self.assertEqual(resolved, {})
+        self.assertFalse(expire)
+
+    def test_succes_remet_le_compteur_d_echecs(self):
+        responses = [(403, "x"), (403, "x"),
+                     (200, '{"u":"https://v.example/3"}'),
+                     (403, "x"), (403, "x")]
+        client = _FakeLienClient(responses)
+        resolved, _ = self._run(client, {"1", "2", "3", "4", "5"})
+        self.assertEqual(resolved, {"3": "https://v.example/3"})
+        self.assertEqual(len(client.calls), 5)        # pas de fail-fast prématuré
+
+    def test_erreur_reseau_retry_borne(self):
+        client = _FakeLienClient([(None, "")] * 6)
+        resolved, _ = self._run(client, {"1"})
+        self.assertEqual(resolved, {})
+        self.assertEqual(len(client.calls), scrap._LIEN_RETRIES)
+
+    def test_corps_200_non_json_compte_comme_echec(self):
+        client = _FakeLienClient([(200, "<html>Just a moment...</html>")] * 4)
+        resolved, expire = self._run(client, {"1", "2", "3"})
+        self.assertEqual(resolved, {})
+        self.assertFalse(expire)
+        self.assertEqual(len(client.calls), scrap._LIEN_FAIL_FAST)
 
 
 if __name__ == "__main__":

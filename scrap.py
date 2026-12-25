@@ -1,6 +1,33 @@
 #!/usr/bin/env python3
 r"""Scraper Anime-Sama (anime-sama.tv) avec cloudscraper.
 
+V2.23 — Résolution lien:<id> durcie (1er run réel V2.22, CI du 2026-12-25) :
+  OBSERVATION CI : fiche « Tensai Ouji no Akaji » (template oe-) → /api/lien.php
+    échoue systématiquement (« Échec définitif après 3 retries ») SANS statut
+    loggé. Cause : le get() historique retente en silence sur « corps < 100 o »
+    (403/404/200-vide non distinguables d'une panne réseau), et le couple
+    (boucle externe ×3) × (retries internes ×3) = jusqu'à 9 requêtes/ref,
+    ~30 s par ref en échec → 200 refs = ~100 min perdus par page bloquée.
+  FIXES :
+    - get_raw() : 1 requête brute (statut + corps) sans heuristiques — la
+      résolution API voit le VRAI statut HTTP (snippet du corps loggé 1×
+      par page) → le prochain run tranche : 403 firewall, 429 rate-limit,
+      jeton refusé ou réponse vide.
+    - Session épinglée : lien.php part sur la MÊME session cloudscraper
+      (cookies PHP/cf) que la page de saison qui a émis le jeton — le fork
+      anime-sama_api, qui fonctionne, est mono-session par construction.
+    - Headers XHR (X-Requested-With, Accept JSON, Sec-Fetch-Dest empty /
+      Mode cors) + redirects NON suivis (fork : une 3xx = erreur).
+    - Retries démultipliés supprimés : 3 tentatives HTTP MAX par ref
+      (backoff), 429 → attente 5·n s. Coût d'un ref en échec : ~9 s.
+    - Fail-fast : 3 échecs consécutifs (4xx/3xx, corps non JSON, erreur JSON)
+      = endpoint bloqué pour cette page → refs restantes abandonnées d'un
+      bloc avec log récapitulatif (page pourrie : < 2 min au lieu de ~100).
+    - Erreur JSON type « jeton expiré/invalide » → 1 refresh du jeton :
+      re-GET de la page, ré-extraction epsJeton, 2e passe (fork : 1 seul).
+    - run_scrape.py : --mode déclaré → plus de warning CI « Arguments non
+      reconnus : ['--mode', 'incremental'] ».
+
 V2.22 — Fix « 0 saison » CONFIRMÉ par dumps HTML réels (fournis par
 l'utilisateur le 2026-12-25 : rick-et-morty.html, fool-night.html, view-source
 des fiches) + anticipation du nouveau mécanisme d'épisodes :
@@ -497,13 +524,21 @@ class ScraperClient:
 
     async def get(self, url: str, *, retry: int = 3,
                   referer: str | None = None,
-                  meta: dict | None = None) -> str:
+                  meta: dict | None = None,
+                  extra_headers: dict | None = None,
+                  session=None) -> str:
         async with self._concurrency:
+            last_status: int | None = None
             for attempt in range(retry):
                 # V2.17 — jitter ±30 % : plus humain qu'un délai fixe
                 await asyncio.sleep(REQUEST_DELAY * random.uniform(0.7, 1.3))
                 try:
-                    session = await self._get_session()
+                    # V2.23 — session épinglable (affinité page→API : le jeton
+                    # lien.php est présumé lié à la session PHP qui a servi la
+                    # page ; le fork, mono-session, le fait naturellement)
+                    sess = session if session is not None else await self._get_session()
+                    if meta is not None:
+                        meta["session"] = sess
                     headers = {
                         "User-Agent": USER_AGENT,
                         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -518,13 +553,16 @@ class ScraperClient:
                         if ".js" in url:
                             headers["Sec-Fetch-Dest"] = "script"
                             headers["Sec-Fetch-Mode"] = "no-cors"
+                    if extra_headers:
+                        headers.update(extra_headers)
                     resp = await asyncio.to_thread(
-                        session.get,
+                        sess.get,
                         url,
                         headers=headers,
                         timeout=30,
                     )
                     self.req_count += 1
+                    last_status = resp.status_code
                     # V2.20 — expose l'URL FINALE (après redirects HTTP) :
                     # permet à l'appelant de détecter le piège redirect-home
                     if meta is not None:
@@ -599,8 +637,44 @@ class ScraperClient:
                     wait = 2 ** attempt + random.uniform(0, 1)
                     log.warning("Erreur réseau sur %s: %s — retry dans %.1fs", url, e, wait)
                     await asyncio.sleep(wait)
-            log.error("Échec définitif après %d retries : %s", retry, url)
+            log.error("Échec définitif après %d retries (dernier statut HTTP %s) : %s",
+                      retry, last_status if last_status is not None else "n/a", url)
             return ""
+
+    async def get_raw(self, url: str, *, referer: str | None = None,
+                      extra_headers: dict | None = None,
+                      session=None,
+                      allow_redirects: bool = False) -> tuple[int | None, str]:
+        """V2.23 — UNE requête brute pour les endpoints API (lien.php).
+
+        Retourne (statut HTTP, corps) sans retries ni heuristiques anti-CF :
+        l'appelant voit le VRAI statut et décide (le get() historique
+        retentait en silence sur « corps < 100 o », rendant un 403 API
+        indistinguable d'une panne réseau). Pacing + sémaphore conservés.
+        """
+        async with self._concurrency:
+            await asyncio.sleep(REQUEST_DELAY * random.uniform(0.7, 1.3))
+            try:
+                sess = session if session is not None else await self._get_session()
+                headers = {
+                    "User-Agent": USER_AGENT,
+                    "Accept": "application/json, text/javascript, */*; q=0.01",
+                    "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5",
+                }
+                if referer:
+                    headers["Referer"] = referer
+                    headers["Sec-Fetch-Site"] = "same-origin"
+                if extra_headers:
+                    headers.update(extra_headers)
+                resp = await asyncio.to_thread(
+                    sess.get, url, headers=headers, timeout=30,
+                    allow_redirects=allow_redirects,
+                )
+                self.req_count += 1
+                return resp.status_code, resp.text
+            except Exception as e:
+                log.warning("get_raw %s : %s", url, e)
+                return None, ""
 
     def close(self):
         for session in self._sessions:
@@ -1217,8 +1291,15 @@ _EPS_JETON_RE = re.compile(
 )
 _LIEN_API_PATH = "/api/lien.php"
 _LIEN_RESOLVE_MAX = 200      # borne anti-emballement par page de saison
-_LIEN_RETRIES = 3            # incl. 1 refresh implicite après 429
+_LIEN_RETRIES = 3            # V2.23 : 3 tentatives HTTP RÉELLES par ref (plus de ×3 interne)
 _LIEN_RESOLVE_SLEEP = 1.2    # pacing humain entre 2 appels API (s)
+_LIEN_FAIL_FAST = 3          # V2.23 — N échecs consécutifs = endpoint bloqué, abandon de la page
+_LIEN_XHR_HEADERS = {        # V2.23 — mimique XHR navigateur (le fork passe avec Referer seul ;
+    "X-Requested-With": "XMLHttpRequest",   # on ajoute le socle jQuery/fetch au cas où le site
+    "Accept": "application/json, text/javascript, */*; q=0.01",  # filtre les non-XHR)
+    "Sec-Fetch-Dest": "empty",
+    "Sec-Fetch-Mode": "cors",
+}
 
 
 def _is_scan_url(candidate: str) -> bool:
@@ -1563,21 +1644,32 @@ def _parse_bdd_players(
 
 
 async def _resolve_lien_refs(
-    client: ScraperClient, page_url: str, refs: set[str], token: str
-) -> dict[str, str]:
-    """V2.22 — résout les références lien:<id> via /api/lien.php (borné).
+    client: ScraperClient, page_url: str, refs: set[str], token: str,
+    session=None,
+) -> tuple[dict[str, str], bool]:
+    """V2.23 — résout les références lien:<id> via /api/lien.php (borné).
 
-    GET /api/lien.php?j=<epsJeton>&l=<id> avec Referer = page de saison
-    (exigé par le site, cf. fork link_resolver.py). Réponse JSON
-    {"u": "<url player>"} ou {"erreur": ...}. Séquentiel (pacing), budget
-    borné par page, erreur définitive = abandon de la ref seule — le run
-    continue toujours.
+    GET /api/lien.php?j=<epsJeton>&l=<id>, Referer = page de saison (exigé),
+    headers XHR, redirects NON suivis (fork link_resolver.py : une 3xx est
+    une erreur, pas un suivi aveugle), session épinglée = celle qui a chargé
+    la page (jeton présumé lié à la session PHP). Réponse JSON
+    {"u": "<url player>"} ou {"erreur": ...}.
+    V2.23 (1er run réel : tout lien.php échouait sans statut visible) :
+      - get_raw() → statut HTTP réel + snippet du corps loggé 1× par page ;
+      - 3 tentatives HTTP max par ref (429 → backoff 5·n s) ;
+      - fail-fast : _LIEN_FAIL_FAST échecs consécutifs = endpoint bloqué →
+        refs restantes abandonnées d'un bloc (page pourrie < 2 min) ;
+      - erreur JSON type jeton expiré → flag de retour pour 1 refresh.
+    Retourne (résolues {ref: url}, jeton_semble_expire).
     """
     if not refs or not token:
-        return {}
+        return {}, False
     p = urlparse(page_url)
     api_url = f"{p.scheme}://{p.netloc}{_LIEN_API_PATH}"
     resolved: dict[str, str] = {}
+    jeton_expire = False
+    consecutifs = 0          # échecs consécutifs (succès → remise à 0)
+    statut_signale = False   # snippet corps/log statut une seule fois par page
     budget = _LIEN_RESOLVE_MAX
     for ref in sorted(refs, key=lambda r: int(r)):
         if budget <= 0:
@@ -1586,30 +1678,64 @@ async def _resolve_lien_refs(
                 _LIEN_RESOLVE_MAX, len(refs) - len(resolved),
             )
             break
+        if consecutifs >= _LIEN_FAIL_FAST:
+            log.warning(
+                "  lien.php : %d échecs consécutifs — endpoint bloqué pour "
+                "cette page, %d ref(s) restante(s) abandonnée(s)",
+                consecutifs, len(refs) - len(resolved),
+            )
+            break
         budget -= 1
         url = f"{api_url}?j={token}&l={ref}"
         for _attempt in range(_LIEN_RETRIES):
             await asyncio.sleep(_LIEN_RESOLVE_SLEEP)
-            raw = ""
-            try:
-                raw = await client.get(url, referer=page_url)
-            except Exception as e:
-                log.debug("  lien.php %s: exception %s", ref, e)
-            if not raw:
+            statut, raw = await client.get_raw(
+                url, referer=page_url, extra_headers=_LIEN_XHR_HEADERS,
+                session=session, allow_redirects=False,
+            )
+            if statut is None:
+                continue                      # réseau : retry borné
+            if statut == 429:
+                log.warning("  lien.php %s : HTTP 429 — backoff %ds",
+                            ref, 5 * (_attempt + 1))
+                await asyncio.sleep(5 * (_attempt + 1))
                 continue
+            if statut in (301, 302, 303, 307, 308):
+                if not statut_signale:
+                    statut_signale = True
+                    log.warning("  lien.php : HTTP %d (redirect non suivi) "
+                                "— 1er ref en échec : %s", statut, ref)
+                break                         # définitif pour ce ref
+            if statut >= 400:
+                if not statut_signale:
+                    statut_signale = True
+                    log.warning("  lien.php : HTTP %d — corps: %.160r",
+                                statut, raw)
+                break                         # définitif pour ce ref
             try:
                 payload = json.loads(raw)
             except ValueError:
-                continue
+                if not statut_signale:
+                    statut_signale = True
+                    log.warning("  lien.php : HTTP %d, corps non JSON "
+                                "(%d o): %.160r — challenge/bloc probable",
+                                statut, len(raw), raw)
+                break
             if not isinstance(payload, dict):
-                continue
+                break
             u = payload.get("u")
             if u and isinstance(u, str) and u.startswith(("http://", "https://")):
                 resolved[ref] = u
+                consecutifs = 0
                 break
-            if payload.get("erreur"):
-                break  # erreur définitive côté site : pas de retry
-    return resolved
+            erreur = str(payload.get("erreur") or "")
+            if erreur and re.search(
+                    r"expire|expir|invalid|invalide|jeton|token", erreur, re.I):
+                jeton_expire = True
+            break                             # JSON erreur : définitif pour ce ref
+        if ref not in resolved:
+            consecutifs += 1
+    return resolved, jeton_expire
 
 
 def _bdd_players_to_episodes(
@@ -1649,7 +1775,9 @@ async def fetch_season_lang_page(
     Le consommateur essaie parse_players_from_js(js) PUIS players_bdd.
     """
     page_url = season_url + lang_id + "/"
-    html = await client.get(page_url)
+    meta: dict = {}
+    html = await client.get(page_url, meta=meta)
+    page_session = meta.get("session")   # V2.23 — affinité page→API
     if not html:
         return "", "", []
     if "Page introuvable" in html or "Accès Introuvable" in html:
@@ -1674,7 +1802,21 @@ async def fetch_season_lang_page(
         if lien_refs:
             token_m = _EPS_JETON_RE.search(bdd_text)
             token = token_m.group(2) if token_m else ""
-            resolved = await _resolve_lien_refs(client, page_url, lien_refs, token)
+            resolved, jeton_expire = await _resolve_lien_refs(
+                client, page_url, lien_refs, token, session=page_session)
+            # V2.23 — jeton expiré signalé par l'API : 1 seul refresh (re-GET
+            # de la page pour un epsJeton frais) puis 2e passe bornée.
+            if jeton_expire and not resolved:
+                html2 = await client.get(page_url, session=page_session)
+                bdd2 = _extract_bdd_script_text(html2) if html2 else ""
+                m2 = _EPS_JETON_RE.search(bdd2) if bdd2 else None
+                if m2 and m2.group(2) and m2.group(2) != token:
+                    log.info("  lien.php : jeton refresh après expiration (%s)",
+                             page_url)
+                    token = m2.group(2)
+                    players_dict, lien_refs, final_order = _parse_bdd_players(bdd2)
+                    resolved, _ = await _resolve_lien_refs(
+                        client, page_url, lien_refs, token, session=page_session)
             if resolved:
                 players_dict = {
                     num: [resolved.get(v[5:], "") if v.startswith("lien:") else v

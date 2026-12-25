@@ -4,6 +4,29 @@ Scraper du catalogue Anime-Sama → `animezone.db` (+ `animezone.json`) publiée
 sur HuggingFace `TheRealSkyline/animezone-catalog`, avec **patchs incrémentaux**
 pour l'app.
 
+## V2.23 — résolution `lien:<id>` durcie (1er run réel, CI du 25/12)
+
+Premier run V2.22 : les fiches du nouveau template `oe-` tombent sur le
+mécanisme d'épisodes `bdd` et l'endpoint `/api/lien.php` échouait
+**systématiquement, sans statut visible** (fiche « Tensai Ouji no Akaji »).
+Cause : `get()` retentait en silence sur « corps < 100 o » (403/404/200-vide
+indistinguables d'une panne réseau) × 3 retries internes × 3 externes =
+**jusqu'à 9 requêtes/ref (~30 s)**, soit ~100 min perdues par page bloquée.
+
+Fixes V2.23 :
+- `get_raw()` — 1 requête brute : le **vrai statut HTTP** + snippet du corps
+  sont loggés (1× par page) → le prochain run tranche définitivement entre
+  403 firewall / 429 rate-limit / jeton refusé / réponse vide ;
+- **session épinglée** — lien.php part sur la même session cloudscraper
+  (cookies PHP) que la page qui a émis le jeton ;
+- **headers XHR** + redirects non suivis (fork link_resolver.py) ;
+- **3 tentatives HTTP max/ref** (429 → backoff 5·n s) au lieu de 9 ;
+- **fail-fast** — 3 échecs consécutifs = endpoint bloqué pour la page,
+  refs restantes abandonnées d'un bloc (page pourrie : < 2 min) ;
+- **refresh du jeton** (1×) si l'API signale un jeton expiré ;
+- `run_scrape.py` : `--mode` déclaré (warning CI supprimé).
+- 8 tests unitaires nouveaux (fake client) → suite : **55 tests**.
+
 ## Vue d'ensemble du pipeline (V2.20)
 
 ```

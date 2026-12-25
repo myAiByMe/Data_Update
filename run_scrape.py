@@ -99,6 +99,8 @@ def build_args(args, unknown, push=False, pull=False, no_scrap=False):
         a += ["--max-animes", str(args.max_animes)]
     if args.hf:
         a += ["--hf", args.hf]
+    if getattr(args, "mode", None):
+        a += ["--mode", args.mode]   # V2.23 — forward explicite (scrap.py l'accepte)
     if no_scrap:
         a.append("--no-scrap")
     if pull:
@@ -208,6 +210,10 @@ def main():
     parser.add_argument("--no-scrap", action="store_true")
     parser.add_argument("--hf", default=None)
     parser.add_argument("--repo", default="animezone-catalog")
+    parser.add_argument("--mode", choices=["incremental", "full"],
+                        default="incremental",
+                        help="Forwardé à scrap.py (incremental|full) — V2.23 : "
+                             "déclaré pour supprimer le warning CI")
     parser.add_argument("--push", action="store_true")
     parser.add_argument("--pull", action="store_true")
     args, unknown = parser.parse_known_args()
