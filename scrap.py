@@ -1,5 +1,47 @@
 #!/usr/bin/env python3
-"""Scraper Anime-Sama (anime-sama.to) avec cloudscraper.
+"""Scraper Anime-Sama (anime-sama.tv) avec cloudscraper.
+
+V2.20 — Fix catalogue incomplet (diagnostic du 2026-12-25, mesures réelles) :
+  CAUSE RACINE du « on ne scrape pas tous les animes » :
+    - anime-sama.fr est DNS-MORT (EAI_AGAIN depuis tous les réseaux testés).
+    - anime-sama.to redirige /catalogue/... vers la HOME d'anime-sama.tv
+      SANS conserver le chemin (302 → /transfert/ → .tv/).
+    - anime-sama.tv est le VRAI site (fiches répondent correctement).
+    - DOMAIN_LIST testait .to en PREMIER ; la home .tv passe _page_alive
+      (elle contient "anime-sama" + des liens /catalogue/) → find_site_url
+      retenait un domaine qui RÉPOND MAIS NE SERT QUE LA HOME → le
+      « catalogue » d'un run = ~48 fiches de la home ; les pages fiche
+      fetchées sur .to redirigeaient aussi vers la home → 0 saisons.
+      Résultat : 546 fiches du state à 0 épisode (29 %) et des mois de
+      nouveautés hors home perdues.
+  FIXES :
+    - DOMAIN_LIST réordonnée : .tv canonique en premier (.to/.eu retirés :
+      .to ne sert plus les fiches, .eu est DNS-mort).
+    - find_site_url valide maintenant l'IDENTITÉ D'UNE FICHE (canary) :
+      GET /catalogue/naruto-shippuden/ doit renvoyer une page contenant le
+      slug ET un marqueur de fiche (panneau*/saison-/film/) — la home est
+      REJETÉE. Un domaine qui répond mais ne sert pas les fiches = mort.
+    - Migration one-shot du state : toutes les URLs .to/.fr/... sont
+      réécrites vers le host canonique (anime_id recalculés, mapping
+      old→new conservé dans state.id_migration ; côté app le remap
+      title_normalized du DBUpdater suit automatiquement).
+    - Détection de fiche morte pendant le run : si la page reçue pour une
+      fiche ne contient pas le slug (piège redirect-home), l'entrée du
+      state n'est PAS écrasée + compteur stale ; > 30 % de stale → run
+      aborté (exit 1, push state seul) AVANT de polluer la DB.
+    - Healthcheck quantitatif par run : catalogue_total / animes_total /
+      episodes_total comparés au run précédent (state.run_history) ;
+      chute > 40 % des épisodes = échec (pas de push DB trompeur).
+    - Scraping INCRÉMENTAL par défaut (--mode incremental) : nouvelles
+      fiches du catalogue + rotation des fiches les plus anciennes
+      (--rotation-days 7) → ~1/7 du catalogue par run, run CI ~100× plus
+      court, exposition Cloudflare divisée. --mode full = ancien
+      comportement. La DB/JSON générés contiennent TOUJOURS tout le state.
+    - Titres/synopsis unescaped (&quot; → ") dans le catalogue ET les
+      fiches (20 titres étaient stockés avec des entités HTML brutes).
+    - --include-webtoons : les fiches badge Webtoon/Scans sont filtrées par
+      défaut (l'app est un lecteur vidéo — elles n'ont pas d'épisodes) ;
+      l'option les garde pour un catalogue exhaustif.
 
 V2.17 — Anti-ban Cloudflare + observabilité (conclusions du diagnostic
 Codespace du 2026-10-28, IP 20.227.141.209 / AS8075 Microsoft) :
@@ -199,16 +241,44 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
 
-# V2.16 — ordre = fiabilité constatée (oct. 2026) : .to est le canonique
-# (tous les miroirs y redirigent), .eu est DNS-mort mais coûte ~0 désormais
-# (skip immédiat sans retry).
+# V2.20 — ordre = fiabilité MESURÉE (déc. 2026) : .tv est le canonique réel
+# (les fiches /catalogue/<slug>/ répondent dessus), .si/.org redirigent vers
+# la home de .tv (piège : ils « répondent » mais ne servent pas les fiches),
+# .to = redirect home, .fr = DNS-mort, .eu = DNS-mort.
+# find_site_url valide chaque domaine avec un CANARY (identité fiche) — un
+# domaine qui répond mais ne sert pas les fiches est rejeté.
 DOMAIN_LIST = [
-    "https://anime-sama.to/",
-    "https://anime-sama.si/",
     "https://anime-sama.tv/",
+    "https://anime-sama.si/",
     "https://anime-sama.org/",
-    "https://anime-sama.eu/",
 ]
+
+# V2.20 — fiches canary pour le test d'identité des domaines : des fiches
+# STABLES (existantes depuis des années, présentes dans le state avec des
+# épisodes). Un domaine vivant doit servir ces fiches avec leur contenu.
+CANARY_SLUGS = ["naruto-shippuden", "one-piece"]
+
+
+def _looks_like_anime_page(html: str, slug: str) -> bool:
+    """V2.20 — vrai si `html` est bien la FICHE <slug> (pas la home, pas un
+    challenge). Design-indépendant :
+      - page anime-sama vivante (_page_alive),
+      - le slug demandé apparaît dans la page (title/canonical/contenu),
+      - la page contient un marqueur de fiche (panneau*/lien saison/film) —
+        la HOME ne contient jamais /saison- ni panneau.
+    """
+    if not _page_alive(html):
+        return False
+    low = html.lower()
+    if slug not in low:
+        return False
+    return bool(re.search(
+        r'panneau(?:anime|film)|/saison-\d|/film/|"saison|\bsaison \d', low))
+
+
+def canonical_host() -> str:
+    """Host canonique attendu (V2.20) — sert à la migration du state."""
+    return urlparse(DOMAIN_LIST[0]).netloc  # anime-sama.tv
 
 # Marqueurs des designs 2024-2025 (cards du catalogue). Utilisés uniquement
 # pour l'observabilité (log + dump debug) — plus pour la décision de vie/mort.
@@ -382,7 +452,8 @@ class ScraperClient:
             return session
 
     async def get(self, url: str, *, retry: int = 3,
-                  referer: str | None = None) -> str:
+                  referer: str | None = None,
+                  meta: dict | None = None) -> str:
         async with self._concurrency:
             for attempt in range(retry):
                 # V2.17 — jitter ±30 % : plus humain qu'un délai fixe
@@ -410,6 +481,13 @@ class ScraperClient:
                         timeout=30,
                     )
                     self.req_count += 1
+                    # V2.20 — expose l'URL FINALE (après redirects HTTP) :
+                    # permet à l'appelant de détecter le piège redirect-home
+                    if meta is not None:
+                        try:
+                            meta["final_url"] = str(resp.url)
+                        except Exception:
+                            pass
                     if resp.status_code in (429, 500, 502, 503, 504):
                         wait = 2 ** attempt + random.uniform(0, 1)
                         log.warning("HTTP %d sur %s — retry dans %.1fs", resp.status_code, url, wait)
@@ -486,6 +564,20 @@ class ScraperClient:
                 session.close()
             except Exception:
                 pass
+
+    async def get_with_meta(self, url: str, *, retry: int = 3,
+                            referer: str | None = None) -> tuple[str, str]:
+        """V2.20 — comme get() mais retourne (text, url_finale_effective).
+
+        L'URL finale permet de détecter le PIÈGE REDIRECT-HOME : une fiche
+        /catalogue/<slug>/ dont la réponse finale a changé de chemin
+        (ex. .to → home .tv) est une fiche morte/indisponible — le contenu
+        reçu ne correspond PAS à la fiche demandée.
+        Aucune requête supplémentaire : get() expose resp.url via meta.
+        """
+        meta: dict = {}
+        text = await self.get(url, retry=retry, referer=referer, meta=meta)
+        return text, meta.get("final_url", "")
 
 
 # ------------------------------------------------------------------
@@ -616,53 +708,61 @@ def _resolve_canonical(client, test_url: str, fallback: str) -> str:
 
 
 async def find_site_url(client: ScraperClient) -> str | None:
-    """V2.16 — trouve un domaine vivant via un test design-indépendant."""
-    log.info("Recherche du domaine actif (test /catalogue/?search=, "
-             "détection indépendante du design) ...")
+    """V2.20 — trouve un domaine vivant par CANARY : la fiche de contrôle
+    doit être servie avec SON contenu (slug présent + marqueur fiche).
+
+    Pourquoi ce changement : un domaine qui répond 200 mais ne sert que la
+    HOME (ex. .to fin 2026 : redirect /catalogue/... → home .tv) passe le
+    test V2.16 (page anime-sama vivante) et fait tout le run sur une page
+    fausse : catalogue = 48 fiches de la home, pages fiche = 0 saisons.
+    Le canary fiche rejette ce cas design-indépendamment.
+    """
     debug_dumped = False
+    log.info("Recherche du domaine actif (canary fiche : %s) ...",
+             ", ".join(CANARY_SLUGS))
     for url in DOMAIN_LIST:
         log.info("Test domaine %s ...", url)
-        test_url = url + "catalogue/?search="
-        html = await client.get(test_url)
-        if not _page_alive(html):
-            # V2.17 — explication + dump : distinguer offline/DNS (html vide)
-            # d'une réponse 200 non valide (page coquille / challenge CF
-            # déguisé) qu'on ne savait pas voir avant.
-            if html:
+        ok_slugs = 0
+        dump_done = False
+        for slug in CANARY_SLUGS:
+            test_url = url + f"catalogue/{slug}/"
+            html = await client.get(test_url)
+            if _looks_like_anime_page(html, slug):
+                ok_slugs += 1
+                continue
+            if html and not dump_done:
                 why = []
                 if len(html) < 3000:
                     why.append(f"page trop petite ({len(html)} o)")
                 if _is_cf_challenge(html):
                     why.append("marqueurs challenge CF")
                 low = html.lower()
-                if "anime-sama" not in low and "/catalogue/" not in low:
-                    why.append("sans identité anime-sama")
-                log.warning("  ✗ %s : réponse non valide (%s)", url,
+                if slug not in low:
+                    why.append(f"fiche '{slug}' absente du contenu "
+                               "(redirect home ?)")
+                elif not re.search(r'panneau(?:anime|film)|/saison-\d|/film/',
+                                   low):
+                    why.append("page vivante mais sans marqueur de fiche")
+                log.warning("  ✗ %s : canary '%s' échoué (%s)", url, slug,
                             " + ".join(why) or "raison inconnue")
-                if not debug_dumped:
-                    _dump_debug_html(html, urlparse(url).netloc.replace(".", "_") + "_dead")
-                    debug_dumped = True
-            else:
-                log.info("  ✗ %s inaccessible (offline / DNS / challenge / "
-                         "bloc — voir logs + debug_block_*.html ci-dessus)", url)
-            continue
+                _dump_debug_html(html, urlparse(url).netloc.replace(".", "_")
+                                 + "_canary")
+                dump_done = True
+                debug_dumped = True
+        if ok_slugs == len(CANARY_SLUGS):
+            log.info("  ✓ Domaine actif : %s (canary %d/%d OK)", url,
+                     ok_slugs, len(CANARY_SLUGS))
+            return url
+        log.warning("  ✗ %s : canary %d/%d — domaine rejeté", url,
+                    ok_slugs, len(CANARY_SLUGS))
 
-        # Vivant → canonique via redirection (ex: .si → .to)
-        site_url = _resolve_canonical(client, test_url, url)
-
-        # Observabilité : le site répond mais les marqueurs cartes 2025 ont
-        # disparu → alerte + dump pour adapter le parser avant le prochain run
-        old_markers = [m for m in CARD_MARKERS if html.count(m) > 0]
-        if not old_markers and not debug_dumped:
-            log.warning("  ⚠ %s répond mais 0 marqueur carte connu "
-                        "(card-title/catalog-card) — design changé ?", site_url)
-            _dump_debug_html(html, urlparse(site_url).netloc.replace(".", "_"))
-            debug_dumped = True
-
-        log.info("  ✓ Domaine actif : %s (marqueurs: %s)", site_url,
-                 ", ".join(old_markers) if old_markers else "AUCUN (redesign)")
-        return site_url
-    log.error("Aucun domaine Anime-Sama accessible")
+    # Dernier recours historique (V2.16) : un domaine "vivant" sans canary OK.
+    # V2.20 : ce fallback NE DOIT PAS scrapper (piège home) → on abandonne
+    # franchement ; le fallback expérimental (curl_cffi/proxys) prendra le
+    # relais dans run_scrape avec ses propres canaries.
+    if not debug_dumped:
+        log.error("Aucun domaine ne sert correctement les fiches canary")
+    log.error("Aucun domaine Anime-Sama valide (canary fiches échoués)")
     return None
 
 
@@ -688,12 +788,13 @@ def parse_catalogue_page(html: str, site_url: str) -> list[dict]:
         name = ""
         title_tag = card.find("h2", class_="card-title")
         if title_tag:
-            name = title_tag.get_text(strip=True)
+            # V2.20 — unescape : 20 titres stockés avec &quot;/&amp; bruts
+            name = unescape(title_tag.get_text(strip=True))
         elif img_tag:
-            name = img_tag.get("alt", "").strip()
+            name = unescape(img_tag.get("alt", "")).strip()
 
         alt_tag = card.find("p", class_="alternate-titles")
-        alt_names_str = alt_tag.get_text(strip=True) if alt_tag else ""
+        alt_names_str = unescape(alt_tag.get_text(strip=True)) if alt_tag else ""
         alternative_names = [n.strip() for n in alt_names_str.split(",") if n.strip()] if alt_names_str else []
 
         genres = []
@@ -752,7 +853,7 @@ def parse_catalogue_page(html: str, site_url: str) -> list[dict]:
         synopsis = ""
         syn_tag = card.find("div", class_="synopsis-content")
         if syn_tag:
-            synopsis = syn_tag.get_text(strip=True)
+            synopsis = unescape(syn_tag.get_text(strip=True))
 
         results.append({
             "url": url,
@@ -950,7 +1051,8 @@ def _parse_catalogue_generic(html: str, site_url: str) -> list[dict]:
 
 
 async def fetch_all_catalogues(
-    client: ScraperClient, site_url: str, max_animes: int | None = None
+    client: ScraperClient, site_url: str, max_animes: int | None = None,
+    include_webtoons: bool = False,
 ) -> list[dict]:
     log.info("Récupération du catalogue complet depuis %scatalogue/ ...", site_url)
     all_catalogues: list[dict] = []
@@ -992,7 +1094,9 @@ async def fetch_all_catalogues(
             # on GARDE la fiche au lieu de la jeter (sinon tout le catalogue
             # serait filtré en "scans" après un redesign). On ne filtre que
             # les fiches explicitement classées hors Anime/Film.
-            if cats and not (cats & {"Anime", "Film"}):
+            # V2.20 — --include-webtoons : par défaut, les fiches Webtoon/Scans
+            # sont filtrées (l'app est un lecteur vidéo) ; l'option les garde.
+            if not include_webtoons and cats and not (cats & {"Anime", "Film"}):
                 scans_filtered += 1
                 continue
 
@@ -1034,8 +1138,9 @@ LANG_ID_TO_NAME = {
 }
 
 
-async def fetch_anime_page(client: ScraperClient, url: str) -> str:
-    return await client.get(url)
+async def fetch_anime_page(client: ScraperClient, url: str) -> tuple[str, str]:
+    """V2.20 — retourne (html, url_finale) pour la détection redirect-home."""
+    return await client.get_with_meta(url)
 
 
 def parse_seasons_from_page(html: str, base_url: str) -> list[dict]:
@@ -1129,6 +1234,7 @@ def parse_episode_names(html: str, num_episodes: int, num_max: int) -> list[str]
         return [f"Episode {n}{padding(n)}" for n in range(*args)]
 
     episodes_name: list[str] = []
+    last_num = 0
     for function in functions_list:
         if function.startswith("//"):
             continue
@@ -1147,15 +1253,30 @@ def parse_episode_names(html: str, num_episodes: int, num_max: int) -> list[str]
             if len(args) < 2:
                 continue
             episodes_name += episode_name_range(int(args[0]), int(args[1]) + 1)
+            last_num = int(args[1])
         elif fname in ("finirListe", "finirListeOP"):
             if not args:
                 break
-            episodes_name += episode_name_range(int(args[0]), int(args[0]) + num_episodes - len(episodes_name))
+            # V2.20 — finirListe(N) = « le dernier épisode numéroté est N » :
+            # on comble depuis le DERNIER numéro généré (et non depuis
+            # num_episodes - len() qui faux-boite quand un newSP (épisode
+            # spécial) s'intercale : creerListe(1,4); newSP; creerListe(5,11);
+            # finirListe(12) générait alors un décalage).
+            n_end = int(args[0])
+            if n_end > last_num:
+                episodes_name += episode_name_range(last_num + 1, n_end + 1)
             break
         elif fname == "newSP":
             if not args:
                 continue
-            episodes_name.append(f"Episode {args[0]}")
+            # V2.20 — deux conventions observées : newSP(5.5) (numéro) ou
+            # newSP("Episode spécial 5.5") (titre complet) → ne pas doubler
+            # le préfixe.
+            arg = str(args[0]).strip()
+            if arg.lower().startswith("episode"):
+                episodes_name.append(arg)
+            else:
+                episodes_name.append(f"Episode {arg}")
         elif fname == "newSPF":
             if not args:
                 continue
@@ -1163,13 +1284,38 @@ def parse_episode_names(html: str, num_episodes: int, num_max: int) -> list[str]
     return episodes_name
 
 
+class AnimePageRedirect(Exception):
+    """V2.20 — la page reçue n'est PAS la fiche demandée (piège redirect-home,
+    fiche renommée/supprimée). L'appelant NE DOIT PAS écraser les données du
+    state avec le contenu reçu (vide)."""
+    pass
+
+
 async def scrape_anime(
     client: ScraperClient, catalogue: dict, anime_id: int
 ) -> dict:
     url = catalogue["url"]
-    name = catalogue["name"]
+    name = unescape(catalogue["name"])
 
-    page_html = await fetch_anime_page(client, url)
+    page_html, final_url = await fetch_anime_page(client, url)
+
+    # V2.20 — anti-piège redirect-home : si la réponse finale n'a pas le
+    # même chemin que la fiche demandée, OU si le slug est absent du HTML,
+    # la page reçue est une autre page (home, erreur, redirect marketing).
+    # On lève plutôt que de renvoyer une fiche vide qui écraserait le state.
+    try:
+        p_req = urlparse(url)
+        p_fin = urlparse(final_url or url)
+        same_path = p_fin.path.rstrip("/") == p_req.path.rstrip("/")
+    except Exception:
+        same_path = True
+    slug = p_req.path.rstrip("/").split("/")[-1] if p_req.path else ""
+    slug_in_page = bool(slug) and slug.lower() in (page_html or "").lower()
+    if not page_html or not same_path or not slug_in_page:
+        raise AnimePageRedirect(
+            f"{url} → page non conforme "
+            f"(final_url={final_url or '?'}, slug_present={slug_in_page}, "
+            f"bytes={len(page_html or '')})")
 
     synopsis = catalogue.get("synopsis", "")
     if not synopsis:
@@ -1262,7 +1408,7 @@ async def scrape_anime(
         "anime_id": anime_id,
         "title": name,
         "original_title": catalogue["alternative_names"][0] if catalogue["alternative_names"] else None,
-        "alternative_titles": catalogue["alternative_names"],
+        "alternative_titles": [unescape(a) for a in catalogue["alternative_names"]],
         "description": synopsis,
         "image": image_url,
         "image_url": image_url,
@@ -1304,12 +1450,83 @@ def migrate_state_images(state: dict) -> int:
     return n
 
 
+def migrate_state_hosts(state: dict) -> int:
+    """V2.20 — réécrit les URLs de fiches du state vers le host CANONIQUE.
+
+    Contexte : le state contient 1871 fiches toutes en anime-sama.to alors
+    que .to ne sert plus les fiches (redirect home) — le canonique réel est
+    anime-sama.tv. Sans migration, chaque run scrapperait des URLs .to
+    mortes et les nouvelles fiches arriveraient avec un anime_id différent
+    (hash MD5 de l'URL) → doublons dans la DB.
+
+    La migration :
+      - réécrit les clés de animes_scraped et catalogue_seen_urls vers le
+        host canonique (chemin inchangé),
+      - RECALCULE anime_id (hash MD5 de la nouvelle URL) et conserve le
+        mapping ancien→nouveau dans state["id_migration"] (observabilité ;
+        côté app, le remap title_normalized du DBUpdater suit au swap),
+      - est ONE-SHOT : flag state["canonical_host"] — elle ne rejoue pas si
+        le host correspond déjà.
+
+    Retourne le nombre d'URLs réécrites.
+    """
+    canonical = canonical_host()
+    if state.get("canonical_host") == canonical:
+        return 0
+
+    old_animes = state.get("animes_scraped", {})
+    new_animes: dict = {}
+    id_migration: dict = {}
+    rewritten = 0
+    for url, entry in old_animes.items():
+        try:
+            p = urlparse(url)
+            if not p.netloc or not p.path.startswith("/catalogue/"):
+                new_animes[url] = entry
+                continue
+            new_url = f"{p.scheme}://{canonical}{p.path}"
+            if p.query:
+                new_url += f"?{p.query}"
+            if new_url != url:
+                rewritten += 1
+            entry["anime_id"] = stable_anime_id(new_url)
+            old_id = None
+            # ancien anime_id stocké dans l'entrée (V2.15+) ou recalculé
+            if isinstance(entry.get("anime_id"), int) and new_url != url:
+                old_id = stable_anime_id(url)
+            if old_id is not None and old_id != entry["anime_id"]:
+                id_migration[str(old_id)] = str(entry["anime_id"])
+            new_animes[new_url] = entry
+        except Exception:
+            new_animes[url] = entry
+
+    state["animes_scraped"] = new_animes
+    state["catalogue_seen_urls"] = [
+        (urlparse(u).scheme + "://" + canonical + urlparse(u).path
+         if urlparse(u).netloc and urlparse(u).path.startswith("/catalogue/")
+         else u)
+        for u in state.get("catalogue_seen_urls", [])
+    ]
+    state["canonical_host"] = canonical
+    if id_migration:
+        state["id_migration"] = id_migration
+        log.warning("Migration host %s : %d fiches réécrites, %d anime_id "
+                    "changés (mapping conservé — le remap title_normalized "
+                    "côté app suivra au swap)", canonical,
+                    rewritten, len(id_migration))
+    else:
+        log.info("Migration host %s : %d fiches réécrites", canonical, rewritten)
+    return rewritten
+
+
 def load_state(state_path: str) -> dict:
     state = {
         "last_full_scrape": 0,
         "last_incremental_scrape": 0,
         "animes_scraped": {},
         "catalogue_seen_urls": [],
+        "run_history": [],
+        "canonical_host": "",
     }
     if os.path.exists(state_path):
         try:
@@ -1317,9 +1534,13 @@ def load_state(state_path: str) -> dict:
                 state = json.load(f)
         except Exception:
             pass
+    state.setdefault("run_history", [])
+    state.setdefault("canonical_host", "")
     migrated = migrate_state_images(state)
     if migrated:
         log.info("Auto-migration images : %d URLs thumb -> posters HD", migrated)
+    migrated_hosts = migrate_state_hosts(state)
+    if migrated or migrated_hosts:
         # persiste tout de suite (sans toucher last_incremental_scrape)
         try:
             _write_json_file(state_path, state)
@@ -1474,6 +1695,95 @@ def _upsert_anime(c, anime: dict):
                     """, (episode_id, lang, u, pos, h))
 
 
+def select_incremental(
+    all_catalogues: list[dict], state: dict, args
+) -> list[dict]:
+    """V2.20 — sélectionne le sous-ensemble de fiches à scraper ce run.
+
+    --mode full         : tout le catalogue (comportement historique)
+    --mode incremental  : TOUTES les nouvelles fiches du catalogue (absentes
+                          du state) + une ROTATION de fiches connues les plus
+                          anciennes en last_scraped, de sorte que tout le
+                          catalogue est re-vérifié tous les --rotation-days.
+                          Budget total plafonné par --max-per-run.
+    """
+    if args.mode == "full":
+        sel = all_catalogues[:args.max_animes] if args.max_animes else list(all_catalogues)
+        return sel
+
+    known = state["animes_scraped"]
+    catalog_by_url = {c["url"]: c for c in all_catalogues}
+    fresh = [c for c in all_catalogues if c["url"] not in known]
+
+    rotation_target = max(1, len(all_catalogues) // max(1, args.rotation_days))
+    budget = rotation_target + len(fresh)
+    if args.max_per_run:
+        budget = min(budget, args.max_per_run)
+    rotation_n = max(0, budget - len(fresh))
+
+    # les plus anciennes d'abord, uniquement celles encore présentes au
+    # catalogue (les fiches hors catalogue sont gardées au state telles quelles)
+    old_urls = sorted(
+        known.keys(), key=lambda u: known[u].get("last_scraped", 0))
+    rotation = [catalog_by_url[u] for u in old_urls
+                if u in catalog_by_url][:rotation_n]
+
+    sel = fresh + rotation
+    if args.max_animes:
+        sel = sel[:args.max_animes]
+    log.info("Mode incrémental : %d nouvelles fiches + %d en rotation "
+             "(budget %d, catalogue %d, re-scan complet tous les %d jours)",
+             len(fresh), len(rotation), budget, len(all_catalogues),
+             args.rotation_days)
+    return sel
+
+
+def _state_totals(state: dict) -> tuple[int, int]:
+    """(nb animes, nb épisodes) depuis les données du state."""
+    animes = 0
+    eps = 0
+    for entry in state["animes_scraped"].values():
+        data = entry.get("data")
+        if not data:
+            continue
+        animes += 1
+        eps += sum(len(s.get("episodes", [])) for s in data.get("seasons", []))
+    return animes, eps
+
+
+def check_health(state: dict, catalogue_total: int,
+                 animes_total: int, episodes_total: int) -> list[str]:
+    """V2.20 — compare les métriques du run au run précédent (run_history).
+
+    Retourne la liste des alertes bloquantes (run en échec si non vide) —
+    une DB dont les épisodes ont disparu en masse ne doit JAMAIS être
+    poussée pour les users."""
+    alerts: list[str] = []
+    if not state.get("run_history"):
+        return alerts
+    last = state["run_history"][-1]
+    prev_eps = last.get("episodes_total", 0)
+    prev_animes = last.get("animes_total", 0)
+    prev_cat = last.get("catalogue_total", 0)
+
+    if prev_eps > 500 and episodes_total < 0.6 * prev_eps:
+        alerts.append(
+            f"épisodes: {episodes_total} < 60% du run précédent ({prev_eps}) — "
+            "parse saisons/episodes probablement cassé")
+    if prev_animes > 300 and animes_total < 0.7 * prev_animes:
+        alerts.append(
+            f"animes: {animes_total} < 70% du run précédent ({prev_animes}) — "
+            "state corrompu ou migration ratée")
+    if prev_cat > 300 and catalogue_total < 0.5 * prev_cat:
+        log.warning("⚠ catalogue: %d < 50%% du run précédent (%d) — "
+                    "pagination/redesign ? (alerte, run poursuivi)",
+                    catalogue_total, prev_cat)
+    if prev_eps > 500 and episodes_total > 2.5 * prev_eps:
+        log.warning("⚠ épisodes x%.1f d'un coup (%d → %d) — vérifier le parseur",
+                    episodes_total / max(1, prev_eps), prev_eps, episodes_total)
+    return alerts
+
+
 async def run_scraper(args):
     state_path = args.state
     db_path = args.db
@@ -1501,19 +1811,20 @@ async def run_scraper(args):
             log.error("Abandon : domaine introuvable")
             return False
 
-        all_catalogues = await fetch_all_catalogues(client, site_url, max_animes)
+        all_catalogues = await fetch_all_catalogues(
+            client, site_url, max_animes,
+            include_webtoons=args.include_webtoons)
         if not all_catalogues:
             log.error("Catalogue vide — abandon")
             return False
 
-        catalogues_to_scrape = all_catalogues
-        if max_animes:
-            catalogues_to_scrape = catalogues_to_scrape[:max_animes]
+        catalogues_to_scrape = select_incremental(all_catalogues, state, args)
 
         animes_out: list[dict] = []
         new_count = 0
         updated_count = 0
         unchanged_count = 0
+        stale_count = 0
         start_time = int(time.time())
 
         pbar = tqdm(
@@ -1539,6 +1850,13 @@ async def run_scraper(args):
 
             try:
                 anime_data = await scrape_anime(client, cat, anime_id)
+            except AnimePageRedirect as e:
+                # V2.20 — fiche morte / piège redirect-home : on ne touche
+                # PAS au state (les données existantes sont préservées) et
+                # on compte ; un ratio élevé = problème global → abort.
+                stale_count += 1
+                log.warning("  ⚠ Fiche non conforme (state inchangé) : %s", e)
+                continue
             except Exception as e:
                 log.error("  ✗ Erreur scrape %s : %s", url, e)
                 continue
@@ -1598,27 +1916,75 @@ async def run_scraper(args):
                 save_state(state_path, state)
         pbar.close()
 
+        # V2.20 — abort si trop de fiches non conformes (piège redirect-home
+        # global, ex. domaine cassé) : ne pas écrire/pousser une DB fausse
+        scraped_count = new_count + updated_count + unchanged_count
+        if catalogues_to_scrape and stale_count / max(1, scraped_count + stale_count) > 0.30:
+            log.critical(
+                "⛔ %d fiches non conformes sur %d tentées (> 30%%) — le site "
+                "redirige probablement tout vers une autre page. ABORT avant "
+                "écriture DB (state préservé).", stale_count,
+                scraped_count + stale_count)
+            save_state(state_path, state)
+            return False
+
         state["catalogue_seen_urls"] = [c["url"] for c in all_catalogues]
-        if not state["last_full_scrape"]:
+        if args.mode == "full":
             state["last_full_scrape"] = int(time.time())
         save_state(state_path, state)
 
-        log.info("Écriture de la DB %s ...", db_path)
-        write_db(db_path, animes_out)
+        # V2.20 — la DB/JSON contiennent TOUJOURS tout le state (en mode
+        # incrémental, seules quelques fiches ont été re-scrapées ce run :
+        # écrire seulement le chunk produirait une DB tronquée)
+        animes_full = [info["data"] for info in state["animes_scraped"].values()
+                       if "data" in info]
+        log.info("Écriture de la DB %s (%d animes, state complet) ...",
+                 db_path, len(animes_full))
+        write_db(db_path, animes_full)
         log.info("Écriture du JSON %s ...", json_path)
         with open(json_path, "w", encoding="utf-8") as f:
-            json.dump({"anime": animes_out}, f, ensure_ascii=False, indent=2)
+            json.dump({"anime": animes_full}, f, ensure_ascii=False, indent=2)
+
+        # V2.20 — healthcheck quantitatif AVANT tout usage de la DB
+        animes_total, episodes_total = _state_totals(state)
+        alerts = check_health(state, len(all_catalogues), animes_total,
+                              episodes_total)
+        state["run_history"].append({
+            "ts": int(time.time()),
+            "mode": args.mode,
+            "catalogue_total": len(all_catalogues),
+            "animes_total": animes_total,
+            "episodes_total": episodes_total,
+            "new": new_count,
+            "updated": updated_count,
+            "unchanged": unchanged_count,
+            "stale": stale_count,
+            "req_count": client.req_count,
+            "duration_s": int(time.time()) - start_time,
+        })
+        state["run_history"] = state["run_history"][-20:]
+        save_state(state_path, state)
+
+        if alerts:
+            for a in alerts:
+                log.critical("⛔ HEALTHCHECK : %s", a)
+            log.critical("Run en échec (healthcheck) — DB NON poussée, "
+                         "state préservé")
+            return False
 
         log.info(
             "\n✅ Scrap terminé\n"
             "   Requêtes HTTP : %d\n"
+            "   Mode : %s\n"
             "   Animes nouveaux : %d\n"
             "   Animes mis à jour : %d\n"
             "   Animes inchangés : %d\n"
-            "   Total DB : %d animes\n"
+            "   Fiches non conformes (state inchangé) : %d\n"
+            "   Total DB : %d animes, %d épisodes\n"
             "   Durée : %d s",
-            client.req_count, new_count, updated_count, unchanged_count,
-            len(animes_out), int(time.time()) - start_time,
+            client.req_count, args.mode, new_count, updated_count,
+            unchanged_count, stale_count, animes_total, episodes_total,
+            int(time.time()) - start_time,
         )
         return True
     finally:
@@ -1632,6 +1998,16 @@ def main():
     parser.add_argument("--state", default="state.json", help="Chemin state.json persistant")
     parser.add_argument("--max-animes", type=int, default=None, help="Limite (pour test)")
     parser.add_argument("--no-scrap", action="store_true", help="Convertir state → DB sans scraper")
+    parser.add_argument("--mode", choices=["incremental", "full"], default="incremental",
+                        help="incremental : nouvelles fiches + rotation (V2.20, "
+                             "défaut) ; full : re-scrape complet")
+    parser.add_argument("--rotation-days", type=int, default=7,
+                        help="Incremental : tout le catalogue est re-scrapé "
+                             "tous les N jours (défaut 7)")
+    parser.add_argument("--max-per-run", type=int, default=None,
+                        help="Incremental : budget max de fiches par run")
+    parser.add_argument("--include-webtoons", action="store_true",
+                        help="Garder les fiches Webtoon/Scans (filtrées par défaut)")
 
     parser.add_argument("--hf", help="Token HuggingFace pour sync cloud")
     parser.add_argument("--repo", default="animezone-catalog", help="Nom du repo HF")

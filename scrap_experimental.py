@@ -118,11 +118,10 @@ UA_CHROME = (
 
 IMPERSONATIONS = ["chrome131", "chrome124", "safari17_0", "firefox133"]
 
-# Domaines anime-sama (V2.16 : .to est le canonique, les miroirs y
-# redirigent ; .eu est DNS-mort mais coût ~0 grâce au skip DNS de scrap.py)
-SAMA_DOMAINS = ["https://anime-sama.to/", "https://anime-sama.si/",
-                "https://anime-sama.tv/", "https://anime-sama.org/",
-                "https://anime-sama.eu/"]
+# Domaines anime-sama (V2.20 : .tv est le canonique RÉEL — les fiches
+# répondent dessus ; .to ne sert que la home (redirect), .fr/.eu morts)
+SAMA_DOMAINS = ["https://anime-sama.tv/", "https://anime-sama.si/",
+                "https://anime-sama.org/"]
 
 # Sources de listes de proxys HTTP publics (gratuites, sans clé)
 PROXY_SOURCES = [
@@ -897,6 +896,22 @@ async def find_site_url_hybrid(client) -> str | None:
             test_url = base + "catalogue/?search="
             html = await client.get(test_url)
             if scrap._page_alive(html):
+                # V2.20 — CANARY fiche : la home passe _page_alive (elle
+                # contient "anime-sama" + des cartes) → un domaine qui ne
+                # sert que la home (piège redirect .to → .tv) était retenu.
+                # On exige maintenant qu'une fiche connue soit servie avec
+                # SON contenu, comme scrap.find_site_url V2.20.
+                canary_ok = True
+                for slug in scrap.CANARY_SLUGS:
+                    chtml = await client.get(base + f"catalogue/{slug}/")
+                    if not scrap._looks_like_anime_page(chtml, slug):
+                        canary_ok = False
+                        break
+                if not canary_ok:
+                    log.warning("  ✗ %s : page vivante mais canary fiches "
+                                "échoué (piège redirect-home ?) — domaine rejeté",
+                                base)
+                    continue
                 site_url = scrap._resolve_canonical(client, test_url, base)
                 old_markers = [m for m in scrap.CARD_MARKERS if html.count(m) > 0]
                 if not old_markers and not debug_dumped:
