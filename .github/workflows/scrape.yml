@@ -96,7 +96,7 @@ jobs:
           python run_scrape.py $ARGS
 
       - name: Backup artifacts (si le push HF échoue)
-        # Récupérable même si le job échoue : DB + state + patchs sauvegardés
+        # Récupérable même si le job échoue : DB + state + patchs + dumps diag
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -107,17 +107,20 @@ jobs:
             manifest.json
             updates/*.sqlite.gz
             updates/*.json
+            diagnostics/
           retention-days: 14
 
-      - name: Commit state.json back to repo (cache)
+      - name: Commit state.json + diagnostics back to repo (cache/debug)
+        # V2.21 — diagnostics/ contient les dumps des fiches re-scrapées où
+        # AUCUNE saison n'a été détectée (auto_*.html) : les commiter permet
+        # de voir EXACTEMENT ce que le site renvoie pour ces fiches et
+        # d'adapter le parseur sans refaire la requête à la main.
         # Optionnel : garde une copie du state dans le repo pour debug
         # Mais la source de vérité reste HuggingFace
         if: success()
         run: |
           git config --global user.name "GitHub Action"
           git config --global user.email "action@github.com"
-          if [ -f state.json ]; then
-            git add state.json || true
-            git commit -m "chore: update state.json [skip ci]" || true
-            git push || true
-          fi
+          git add state.json diagnostics/ || true
+          git commit -m "chore: update state.json + diagnostics [skip ci]" || true
+          git push || true
