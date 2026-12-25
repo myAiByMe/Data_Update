@@ -1,0 +1,61 @@
+# Diagnostic fiches anime-sama — POURQUOI certaines fiches ont 0 saison ?
+#
+# Lancer manuellement : onglet Actions → "Diag fiches anime-sama" → Run workflow
+# Durée : ~2 min. Ne touche PAS à la DB ni au state : fetch 12 fiches, dump le
+# HTML brut + un rapport d'analyse dans diagnostics/, puis COMMIT le dossier
+# (avec [skip ci] pour ne pas relancer les workflows).
+#
+# Le HTML dumpé permet de voir EXACTEMENT comment les saisons sont listées sur
+# les fiches KO (panneauAnime renommé ? déplacé dans un .js ? liens <a> ?).
+
+name: Diag fiches anime-sama
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install cloudscraper beautifulsoup4 lxml tqdm
+
+      - name: Run diag
+        env:
+          DIAG_OUT: diagnostics
+        run: python diag_fiches.py
+
+      - name: Upload artifact (backup si le commit échoue)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diag-dumps
+          path: diagnostics/
+          retention-days: 30
+
+      - name: Commit diagnostics/
+        if: always()
+        run: |
+          git config --global user.name "GitHub Action"
+          git config --global user.email "action@github.com"
+          git add diagnostics/ || true
+          if git diff --cached --quiet; then
+            echo "Rien de nouveau à commiter"
+          else
+            git commit -m "diag: dumps fiches + rapport [skip ci]"
+            git push || true
+          fi
