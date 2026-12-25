@@ -67,6 +67,11 @@ jobs:
           fi
           echo "✓ HF_TOKEN présent (${#HF_TOKEN} chars)"
 
+      - name: Tests des parseurs (résilience front-end)
+        # V2.20 — si les parseurs cassent (redesign, régression), on s'arrête
+        # AVANT de scrapper : pas de run inutile, pas de push douteux.
+        run: python3 -m unittest discover -s tests -v
+
       - name: Rendre state.json inscriptible
         # Un state.json committé peut être checkouté en lecture seule
         # (Errno 13 constaté après 97 min de scrape perdues). Le chmod
@@ -80,6 +85,10 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           ARGS="--hf $HF_TOKEN --pull --push"
+          # V2.20 — incrémental par défaut (nouvelles fiches + rotation 7 jours)
+          # → run ~100x plus court, moins d'exposition Cloudflare. Pour un
+          # re-scrape complet ponctuel : ajouter --mode full ici.
+          ARGS="$ARGS --mode incremental"
           MAX="${{ github.event.inputs.max_animes }}"
           if [ -n "$MAX" ] && [ "$MAX" != "0" ]; then
             ARGS="$ARGS --max-animes $MAX"
@@ -87,7 +96,7 @@ jobs:
           python run_scrape.py $ARGS
 
       - name: Backup artifacts (si le push HF échoue)
-        # Récupérable même si le job échoue : DB + state sauvegardés
+        # Récupérable même si le job échoue : DB + state + patchs sauvegardés
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -95,6 +104,9 @@ jobs:
           path: |
             animezone.db
             state.json
+            manifest.json
+            updates/*.sqlite.gz
+            updates/*.json
           retention-days: 14
 
       - name: Commit state.json back to repo (cache)
