@@ -1,6 +1,6 @@
 {
   "last_full_scrape": 1782509927,
-  "last_incremental_scrape": 1798159973,
+  "last_incremental_scrape": 1798200214,
   "animes_scraped": {
     "https://anime-sama.tv/catalogue/horimiya/": {
       "anime_id": 559590821,
@@ -6391,9 +6391,9 @@
     "https://anime-sama.tv/catalogue/chanto-suenai-kyuuketsukichan/": {
       "anime_id": 98932632,
       "name": "Chanto Suenai Kyuuketsuki-chan",
-      "last_scraped": 1797023710,
+      "last_scraped": 1798197654,
       "data": {
-        "anime_id": 723208582,
+        "anime_id": 98932632,
         "title": "Chanto Suenai Kyuuketsuki-chan",
         "original_title": null,
         "alternative_titles": [],
@@ -6795,9 +6795,9 @@
     "https://anime-sama.tv/catalogue/craque-pour-moi-medaka/": {
       "anime_id": 685996285,
       "name": "Craque pour moi, Medaka !",
-      "last_scraped": 1797024290,
+      "last_scraped": 1798198042,
       "data": {
-        "anime_id": 1480901299,
+        "anime_id": 685996285,
         "title": "Craque pour moi, Medaka !",
         "original_title": null,
         "alternative_titles": [],
@@ -18982,9 +18982,9 @@
     "https://anime-sama.tv/catalogue/class-no-daikirai-na-joshi-to-kekkon-suru-koto-ni-natta/": {
       "anime_id": 1314265654,
       "name": "Class no Daikirai na Joshi to Kekkon Suru Koto ni Natta",
-      "last_scraped": 1797024068,
+      "last_scraped": 1798197844,
       "data": {
-        "anime_id": 1195836028,
+        "anime_id": 1314265654,
         "title": "Class no Daikirai na Joshi to Kekkon Suru Koto ni Natta",
         "original_title": null,
         "alternative_titles": [],
@@ -24390,9 +24390,9 @@
     "https://anime-sama.tv/catalogue/do-it-yourself/": {
       "anime_id": 1508680343,
       "name": "Do It Yourself!!",
-      "last_scraped": 1797025185,
+      "last_scraped": 1798198855,
       "data": {
-        "anime_id": 290410405,
+        "anime_id": 1508680343,
         "title": "Do It Yourself!!",
         "original_title": null,
         "alternative_titles": [],
@@ -27848,9 +27848,9 @@
     "https://anime-sama.tv/catalogue/galaxy-express-999/": {
       "anime_id": 1709991331,
       "name": "Galaxy Express 999",
-      "last_scraped": 1797026558,
+      "last_scraped": 1798200083,
       "data": {
-        "anime_id": 537391390,
+        "anime_id": 1709991331,
         "title": "Galaxy Express 999",
         "original_title": null,
         "alternative_titles": [],
@@ -30332,9 +30332,9 @@
     "https://anime-sama.tv/catalogue/fairies-album/": {
       "anime_id": 564597650,
       "name": "Fairies Album",
-      "last_scraped": 1797025666,
+      "last_scraped": 1798199271,
       "data": {
-        "anime_id": 1072150021,
+        "anime_id": 564597650,
         "title": "Fairies Album",
         "original_title": null,
         "alternative_titles": [],
@@ -31602,9 +31602,9 @@
     "https://anime-sama.tv/catalogue/four-knights-of-the-apocalypse/": {
       "anime_id": 1155576056,
       "name": "Four Knights of the Apocalypse",
-      "last_scraped": 1797026198,
+      "last_scraped": 1798199755,
       "data": {
-        "anime_id": 1596111511,
+        "anime_id": 1155576056,
         "title": "Four Knights of the Apocalypse",
         "original_title": null,
         "alternative_titles": [],
@@ -35089,9 +35089,9 @@
     "https://anime-sama.tv/catalogue/castlevania/": {
       "anime_id": 683872942,
       "name": "Castlevania",
-      "last_scraped": 1797023628,
+      "last_scraped": 1798197577,
       "data": {
-        "anime_id": 880389123,
+        "anime_id": 683872942,
         "title": "Castlevania",
         "original_title": null,
         "alternative_titles": [],
@@ -41343,9 +41343,9 @@
     "https://anime-sama.tv/catalogue/douse-koi-shite-shimaunda/": {
       "anime_id": 682569703,
       "name": "Douse, Koi Shite Shimaunda",
-      "last_scraped": 1797025265,
+      "last_scraped": 1798198907,
       "data": {
-        "anime_id": 617936091,
+        "anime_id": 682569703,
         "title": "Douse, Koi Shite Shimaunda",
         "original_title": null,
         "alternative_titles": [],
@@ -42458,9 +42458,9 @@
     "https://anime-sama.tv/catalogue/failure-skill-nut-master/": {
       "anime_id": 1839051798,
       "name": "Failure Skill 'Nut Master'",
-      "last_scraped": 1797025641,
+      "last_scraped": 1798199248,
       "data": {
-        "anime_id": 796282768,
+        "anime_id": 1839051798,
         "title": "Failure Skill 'Nut Master'",
         "original_title": null,
         "alternative_titles": [],
@@ -51931,9 +51931,9 @@
     "https://anime-sama.tv/catalogue/fireworks/": {
       "anime_id": 194032282,
       "name": "Fireworks",
-      "last_scraped": 1797026053,
+      "last_scraped": 1798199625,
       "data": {
-        "anime_id": 1086140177,
+        "anime_id": 194032282,
         "title": "Fireworks",
         "original_title": null,
         "alternative_titles": [],
@@ -52431,9 +52431,9 @@
     "https://anime-sama.tv/catalogue/chubby-love-and-mistakes/": {
       "anime_id": 1615869444,
       "name": "Chubby, Love and Mistakes!",
-      "last_scraped": 1797023830,
+      "last_scraped": 1798197767,
       "data": {
-        "anime_id": 1304524400,
+        "anime_id": 1615869444,
         "title": "Chubby, Love and Mistakes!",
         "original_title": null,
         "alternative_titles": [],
@@ -52835,9 +52835,9 @@
     "https://anime-sama.tv/catalogue/cyberpunk-edgerunners/": {
       "anime_id": 870441496,
       "name": "Cyberpunk : Edgerunners",
-      "last_scraped": 1797024320,
+      "last_scraped": 1798198070,
       "data": {
-        "anime_id": 759504305,
+        "anime_id": 870441496,
         "title": "Cyberpunk : Edgerunners",
         "original_title": null,
         "alternative_titles": [],
@@ -64128,9 +64128,9 @@
     "https://anime-sama.tv/catalogue/fukigen-na-mononokean/": {
       "anime_id": 201154439,
       "name": "Fukigen na Mononokean",
-      "last_scraped": 1797026292,
+      "last_scraped": 1798199844,
       "data": {
-        "anime_id": 1038235255,
+        "anime_id": 201154439,
         "title": "Fukigen na Mononokean",
         "original_title": null,
         "alternative_titles": [],
@@ -69357,9 +69357,9 @@
     "https://anime-sama.tv/catalogue/devil-may-cry/": {
       "anime_id": 1528405427,
       "name": "Devil May Cry",
-      "last_scraped": 1797025052,
+      "last_scraped": 1798198729,
       "data": {
-        "anime_id": 5679346,
+        "anime_id": 1528405427,
         "title": "Devil May Cry",
         "original_title": null,
         "alternative_titles": [],
@@ -72957,9 +72957,9 @@
     "https://anime-sama.tv/catalogue/dragon-quest/": {
       "anime_id": 983483756,
       "name": "Dragon Quest",
-      "last_scraped": 1797025396,
+      "last_scraped": 1798199025,
       "data": {
-        "anime_id": 2139446687,
+        "anime_id": 983483756,
         "title": "Dragon Quest",
         "original_title": null,
         "alternative_titles": [],
@@ -120924,9 +120924,9 @@
     "https://anime-sama.tv/catalogue/gabriel-dropout/": {
       "anime_id": 1504819611,
       "name": "Gabriel DropOut",
-      "last_scraped": 1797026485,
+      "last_scraped": 1798200019,
       "data": {
-        "anime_id": 782027217,
+        "anime_id": 1504819611,
         "title": "Gabriel DropOut",
         "original_title": null,
         "alternative_titles": [],
@@ -125420,9 +125420,9 @@
     "https://anime-sama.tv/catalogue/erased/": {
       "anime_id": 1511318881,
       "name": "Erased",
-      "last_scraped": 1797025559,
+      "last_scraped": 1798199171,
       "data": {
-        "anime_id": 1957552280,
+        "anime_id": 1511318881,
         "title": "Erased",
         "original_title": null,
         "alternative_titles": [],
@@ -126714,9 +126714,9 @@
     "https://anime-sama.tv/catalogue/d4dj-first-mix/": {
       "anime_id": 170563609,
       "name": "D4DJ : First Mix",
-      "last_scraped": 1797024367,
+      "last_scraped": 1798198112,
       "data": {
-        "anime_id": 2080959963,
+        "anime_id": 170563609,
         "title": "D4DJ : First Mix",
         "original_title": null,
         "alternative_titles": [],
@@ -142352,9 +142352,9 @@
     "https://anime-sama.tv/catalogue/gekkan-shoujo-nozaki-kun/": {
       "anime_id": 1922554259,
       "name": "Gekkan Shoujo Nozaki-kun",
-      "last_scraped": 1797026665,
+      "last_scraped": 1798200180,
       "data": {
-        "anime_id": 902235763,
+        "anime_id": 1922554259,
         "title": "Gekkan Shoujo Nozaki-kun",
         "original_title": null,
         "alternative_titles": [],
@@ -168737,9 +168737,9 @@
     "https://anime-sama.tv/catalogue/chillin-in-my-30s-after-getting-fired-from-the-demon-kings-army/": {
       "anime_id": 163653117,
       "name": "Chillin' in My 30s after Getting Fired from the Demon King's Army",
-      "last_scraped": 1797023794,
+      "last_scraped": 1798197732,
       "data": {
-        "anime_id": 1570716122,
+        "anime_id": 163653117,
         "title": "Chillin' in My 30s after Getting Fired from the Demon King's Army",
         "original_title": null,
         "alternative_titles": [],
@@ -181384,9 +181384,9 @@
     "https://anime-sama.tv/catalogue/chainsaw-man/": {
       "anime_id": 1286592420,
       "name": "Chainsaw Man",
-      "last_scraped": 1797023688,
+      "last_scraped": 1798197634,
       "data": {
-        "anime_id": 581530364,
+        "anime_id": 1286592420,
         "title": "Chainsaw Man",
         "original_title": null,
         "alternative_titles": [],
@@ -183522,9 +183522,9 @@
     "https://anime-sama.tv/catalogue/darwins-incident/": {
       "anime_id": 2125485415,
       "name": "Darwin's Incident",
-      "last_scraped": 1797024571,
+      "last_scraped": 1798198298,
       "data": {
-        "anime_id": 592817557,
+        "anime_id": 2125485415,
         "title": "Darwin's Incident",
         "original_title": null,
         "alternative_titles": [],
@@ -197355,9 +197355,9 @@
     "https://anime-sama.tv/catalogue/flcl/": {
       "anime_id": 583390165,
       "name": "FLCL",
-      "last_scraped": 1797026072,
+      "last_scraped": 1798199643,
       "data": {
-        "anime_id": 1438876203,
+        "anime_id": 583390165,
         "title": "FLCL",
         "original_title": null,
         "alternative_titles": [],
@@ -199550,9 +199550,9 @@
     "https://anime-sama.tv/catalogue/fuuto-tantei/": {
       "anime_id": 220775383,
       "name": "Fuuto Tantei",
-      "last_scraped": 1797026470,
+      "last_scraped": 1798200006,
       "data": {
-        "anime_id": 34777078,
+        "anime_id": 220775383,
         "title": "Fuuto Tantei",
         "original_title": null,
         "alternative_titles": [],
@@ -199575,9 +199575,9 @@
     "https://anime-sama.tv/catalogue/days/": {
       "anime_id": 969665515,
       "name": "Days",
-      "last_scraped": 1797024622,
+      "last_scraped": 1798198344,
       "data": {
-        "anime_id": 2020560409,
+        "anime_id": 969665515,
         "title": "Days",
         "original_title": null,
         "alternative_titles": [],
@@ -205735,9 +205735,9 @@
     "https://anime-sama.tv/catalogue/demon-slayer/": {
       "anime_id": 1712625993,
       "name": "Demon Slayer",
-      "last_scraped": 1797024813,
+      "last_scraped": 1798198512,
       "data": {
-        "anime_id": 911178511,
+        "anime_id": 1712625993,
         "title": "Demon Slayer",
         "original_title": null,
         "alternative_titles": [],
@@ -209082,9 +209082,9 @@
     "https://anime-sama.tv/catalogue/carole-tuesday/": {
       "anime_id": 515038765,
       "name": "Carole & Tuesday",
-      "last_scraped": 1797023591,
+      "last_scraped": 1798197543,
       "data": {
-        "anime_id": 1024037597,
+        "anime_id": 515038765,
         "title": "Carole & Tuesday",
         "original_title": null,
         "alternative_titles": [],
@@ -210707,9 +210707,9 @@
     "https://anime-sama.tv/catalogue/dungeon-people/": {
       "anime_id": 373144502,
       "name": "Dungeon People",
-      "last_scraped": 1797025460,
+      "last_scraped": 1798199086,
       "data": {
-        "anime_id": 827529497,
+        "anime_id": 373144502,
         "title": "Dungeon People",
         "original_title": null,
         "alternative_titles": [],
@@ -214150,9 +214150,9 @@
     "https://anime-sama.tv/catalogue/dahliya-artisane-magicienne/": {
       "anime_id": 2052068436,
       "name": "Dahliya, Artisane Magicienne",
-      "last_scraped": 1797024395,
+      "last_scraped": 1798198137,
       "data": {
-        "anime_id": 1974760600,
+        "anime_id": 2052068436,
         "title": "Dahliya, Artisane Magicienne",
         "original_title": null,
         "alternative_titles": [],
@@ -215266,9 +215266,9 @@
     "https://anime-sama.tv/catalogue/dekin-no-mogura/": {
       "anime_id": 1427938251,
       "name": "Dekin no Mogura",
-      "last_scraped": 1797024725,
+      "last_scraped": 1798198431,
       "data": {
-        "anime_id": 1687271264,
+        "anime_id": 1427938251,
         "title": "Dekin no Mogura",
         "original_title": null,
         "alternative_titles": [],
@@ -231794,9 +231794,9 @@
     "https://anime-sama.tv/catalogue/dragon-ball-z/": {
       "anime_id": 174509766,
       "name": "Dragon Ball Z",
-      "last_scraped": 1797025375,
+      "last_scraped": 1798199006,
       "data": {
-        "anime_id": 1754371922,
+        "anime_id": 174509766,
         "title": "Dragon Ball Z",
         "original_title": null,
         "alternative_titles": [],
@@ -250614,9 +250614,9 @@
     "https://anime-sama.tv/catalogue/comic-girl/": {
       "anime_id": 1319620345,
       "name": "Comic Girl",
-      "last_scraped": 1797024227,
+      "last_scraped": 1798197983,
       "data": {
-        "anime_id": 519533616,
+        "anime_id": 1319620345,
         "title": "Comic Girl",
         "original_title": null,
         "alternative_titles": [],
@@ -256787,9 +256787,9 @@
     "https://anime-sama.tv/catalogue/futsal-boys/": {
       "anime_id": 365170993,
       "name": "Futsal Boys!!!!!",
-      "last_scraped": 1797026376,
+      "last_scraped": 1798199920,
       "data": {
-        "anime_id": 390710651,
+        "anime_id": 365170993,
         "title": "Futsal Boys!!!!!",
         "original_title": null,
         "alternative_titles": [],
@@ -259599,9 +259599,9 @@
     "https://anime-sama.tv/catalogue/gangsta/": {
       "anime_id": 1360298825,
       "name": "Gangsta",
-      "last_scraped": 1797026616,
+      "last_scraped": 1798200135,
       "data": {
-        "anime_id": 933516991,
+        "anime_id": 1360298825,
         "title": "Gangsta",
         "original_title": null,
         "alternative_titles": [],
@@ -260178,9 +260178,9 @@
     "https://anime-sama.tv/catalogue/dakaichi-my-number-1/": {
       "anime_id": 1446539491,
       "name": "DAKAICHI My number 1",
-      "last_scraped": 1797024411,
+      "last_scraped": 1798198149,
       "data": {
-        "anime_id": 1044579157,
+        "anime_id": 1446539491,
         "title": "DAKAICHI My number 1",
         "original_title": null,
         "alternative_titles": [],
@@ -268667,9 +268667,9 @@
     "https://anime-sama.tv/catalogue/dead-dead-demons-dededededestruction/": {
       "anime_id": 295833381,
       "name": "Dead Dead Demon's DeDeDeDeDestruction",
-      "last_scraped": 1797024644,
+      "last_scraped": 1798198362,
       "data": {
-        "anime_id": 1691743771,
+        "anime_id": 295833381,
         "title": "Dead Dead Demon's DeDeDeDeDestruction",
         "original_title": null,
         "alternative_titles": [],
@@ -288565,9 +288565,9 @@
     "https://anime-sama.tv/catalogue/firefighter-daigo-rescuer-in-orange/": {
       "anime_id": 1089446322,
       "name": "Firefighter Daigo: Rescuer in Orange",
-      "last_scraped": 1797026039,
+      "last_scraped": 1798199613,
       "data": {
-        "anime_id": 92720209,
+        "anime_id": 1089446322,
         "title": "Firefighter Daigo: Rescuer in Orange",
         "original_title": null,
         "alternative_titles": [],
@@ -290802,9 +290802,9 @@
     "https://anime-sama.tv/catalogue/gakuen-babysitters/": {
       "anime_id": 1842336635,
       "name": "Gakuen Babysitters",
-      "last_scraped": 1797026504,
+      "last_scraped": 1798200034,
       "data": {
-        "anime_id": 1276036763,
+        "anime_id": 1842336635,
         "title": "Gakuen Babysitters",
         "original_title": null,
         "alternative_titles": [],
@@ -294282,9 +294282,9 @@
     "https://anime-sama.tv/catalogue/darling-in-the-franxx/": {
       "anime_id": 1163657702,
       "name": "Darling in the Franxx",
-      "last_scraped": 1797024556,
+      "last_scraped": 1798198282,
       "data": {
-        "anime_id": 1590636409,
+        "anime_id": 1163657702,
         "title": "Darling in the Franxx",
         "original_title": null,
         "alternative_titles": [],
@@ -296438,9 +296438,9 @@
     "https://anime-sama.tv/catalogue/captain-tsubasa/": {
       "anime_id": 1398816267,
       "name": "Captain Tsubasa",
-      "last_scraped": 1797023545,
+      "last_scraped": 1798197504,
       "data": {
-        "anime_id": 391071075,
+        "anime_id": 1398816267,
         "title": "Captain Tsubasa",
         "original_title": null,
         "alternative_titles": [],
@@ -299103,9 +299103,9 @@
     "https://anime-sama.tv/catalogue/delicos-nursery/": {
       "anime_id": 311339653,
       "name": "Delico's Nursery",
-      "last_scraped": 1797024741,
+      "last_scraped": 1798198444,
       "data": {
-        "anime_id": 1716426470,
+        "anime_id": 311339653,
         "title": "Delico's Nursery",
         "original_title": null,
         "alternative_titles": [],
@@ -305362,9 +305362,9 @@
     "https://anime-sama.tv/catalogue/candy-candy/": {
       "anime_id": 124901164,
       "name": "Candy Candy",
-      "last_scraped": 1797023525,
+      "last_scraped": 1798197484,
       "data": {
-        "anime_id": 456674006,
+        "anime_id": 124901164,
         "title": "Candy Candy",
         "original_title": null,
         "alternative_titles": [],
@@ -308178,9 +308178,9 @@
     "https://anime-sama.tv/catalogue/dimension-w/": {
       "anime_id": 2027137043,
       "name": "Dimension W",
-      "last_scraped": 1797025161,
+      "last_scraped": 1798198830,
       "data": {
-        "anime_id": 1907114195,
+        "anime_id": 2027137043,
         "title": "Dimension W",
         "original_title": null,
         "alternative_titles": [],
@@ -308630,9 +308630,9 @@
     "https://anime-sama.tv/catalogue/futari-solo-camp/": {
       "anime_id": 1995892839,
       "name": "Futari Solo Camp",
-      "last_scraped": 1797026369,
+      "last_scraped": 1798199913,
       "data": {
-        "anime_id": 1491432560,
+        "anime_id": 1995892839,
         "title": "Futari Solo Camp",
         "original_title": null,
         "alternative_titles": [],
@@ -318013,9 +318013,9 @@
     "https://anime-sama.tv/catalogue/campione/": {
       "anime_id": 1357240717,
       "name": "Campione!",
-      "last_scraped": 1797023497,
+      "last_scraped": 1798197459,
       "data": {
-        "anime_id": 1355173472,
+        "anime_id": 1357240717,
         "title": "Campione!",
         "original_title": null,
         "alternative_titles": [],
@@ -321213,9 +321213,9 @@
     "https://anime-sama.tv/catalogue/endo-and-kobayashi-live-the-latest-on-tsundere-villainess-lieselotte/": {
       "anime_id": 1984439343,
       "name": "Endo and Kobayashi Live! The Latest on Tsundere Villainess Lieselotte",
-      "last_scraped": 1797025542,
+      "last_scraped": 1798199158,
       "data": {
-        "anime_id": 1234346365,
+        "anime_id": 1984439343,
         "title": "Endo and Kobayashi Live! The Latest on Tsundere Villainess Lieselotte",
         "original_title": null,
         "alternative_titles": [],
@@ -331863,9 +331863,9 @@
     "https://anime-sama.tv/catalogue/engage-kiss/": {
       "anime_id": 1988264529,
       "name": "Engage Kiss",
-      "last_scraped": 1797025551,
+      "last_scraped": 1798199164,
       "data": {
-        "anime_id": 636254730,
+        "anime_id": 1988264529,
         "title": "Engage Kiss",
         "original_title": null,
         "alternative_titles": [],
@@ -333601,9 +333601,9 @@
     "https://anime-sama.tv/catalogue/dungeon-meshi/": {
       "anime_id": 294152377,
       "name": "Dungeon Meshi",
-      "last_scraped": 1797025453,
+      "last_scraped": 1798199080,
       "data": {
-        "anime_id": 465084389,
+        "anime_id": 294152377,
         "title": "Dungeon Meshi",
         "original_title": null,
         "alternative_titles": [],
@@ -334546,9 +334546,9 @@
     "https://anime-sama.tv/catalogue/eris-no-seihai/": {
       "anime_id": 642512633,
       "name": "Eris no Seihai",
-      "last_scraped": 1797025574,
+      "last_scraped": 1798199186,
       "data": {
-        "anime_id": 434758788,
+        "anime_id": 642512633,
         "title": "Eris no Seihai",
         "original_title": null,
         "alternative_titles": [],
@@ -341423,9 +341423,9 @@
     "https://anime-sama.tv/catalogue/drug-store-in-another-world/": {
       "anime_id": 934080588,
       "name": "Drug Store in Another World",
-      "last_scraped": 1797025439,
+      "last_scraped": 1798199067,
       "data": {
-        "anime_id": 1548364278,
+        "anime_id": 934080588,
         "title": "Drug Store in Another World",
         "original_title": null,
         "alternative_titles": [],
@@ -345293,9 +345293,9 @@
     "https://anime-sama.tv/catalogue/diabolik-lovers/": {
       "anime_id": 854870272,
       "name": "Diabolik Lovers",
-      "last_scraped": 1797025119,
+      "last_scraped": 1798198793,
       "data": {
-        "anime_id": 2128087640,
+        "anime_id": 854870272,
         "title": "Diabolik Lovers",
         "original_title": null,
         "alternative_titles": [],
@@ -346860,9 +346860,9 @@
     "https://anime-sama.tv/catalogue/full-moon-wo-sagashite/": {
       "anime_id": 1835779714,
       "name": "Full Moon wo Sagashite",
-      "last_scraped": 1797026338,
+      "last_scraped": 1798199887,
       "data": {
-        "anime_id": 267705426,
+        "anime_id": 1835779714,
         "title": "Full Moon wo Sagashite",
         "original_title": null,
         "alternative_titles": [],
@@ -365594,9 +365594,9 @@
     "https://anime-sama.tv/catalogue/eyeshield-21/": {
       "anime_id": 142408149,
       "name": "Eyeshield 21",
-      "last_scraped": 1797025627,
+      "last_scraped": 1798199234,
       "data": {
-        "anime_id": 887742870,
+        "anime_id": 142408149,
         "title": "Eyeshield 21",
         "original_title": null,
         "alternative_titles": [],
@@ -373141,9 +373141,9 @@
     "https://anime-sama.tv/catalogue/danganronpa/": {
       "anime_id": 1127798856,
       "name": "Danganronpa",
-      "last_scraped": 1797024452,
+      "last_scraped": 1798198189,
       "data": {
-        "anime_id": 712677925,
+        "anime_id": 1127798856,
         "title": "Danganronpa",
         "original_title": null,
         "alternative_titles": [],
@@ -375287,9 +375287,9 @@
     "https://anime-sama.tv/catalogue/chibi-revengers/": {
       "anime_id": 704499931,
       "name": "Chibi Revengers",
-      "last_scraped": 1797023753,
+      "last_scraped": 1798197695,
       "data": {
-        "anime_id": 695607025,
+        "anime_id": 704499931,
         "title": "Chibi Revengers",
         "original_title": null,
         "alternative_titles": [],
@@ -378570,9 +378570,9 @@
     "https://anime-sama.tv/catalogue/dororo/": {
       "anime_id": 1692137246,
       "name": "Dororo",
-      "last_scraped": 1797025238,
+      "last_scraped": 1798198883,
       "data": {
-        "anime_id": 1269648197,
+        "anime_id": 1692137246,
         "title": "Dororo",
         "original_title": null,
         "alternative_titles": [],
@@ -385829,9 +385829,9 @@
     "https://anime-sama.tv/catalogue/code-geass/": {
       "anime_id": 833906830,
       "name": "Code Geass",
-      "last_scraped": 1797024186,
+      "last_scraped": 1798197946,
       "data": {
-        "anime_id": 883993218,
+        "anime_id": 833906830,
         "title": "Code Geass",
         "original_title": null,
         "alternative_titles": [],
@@ -388624,9 +388624,9 @@
     "https://anime-sama.tv/catalogue/egao-no-taenai-shokuba-desu/": {
       "anime_id": 208535461,
       "name": "Egao no Taenai Shokuba desu",
-      "last_scraped": 1797025516,
+      "last_scraped": 1798199135,
       "data": {
-        "anime_id": 1001808453,
+        "anime_id": 208535461,
         "title": "Egao no Taenai Shokuba desu",
         "original_title": null,
         "alternative_titles": [],
@@ -392998,9 +392998,9 @@
     "https://anime-sama.tv/catalogue/classroom-for-heroes/": {
       "anime_id": 132452924,
       "name": "Classroom for Heroes",
-      "last_scraped": 1797024082,
+      "last_scraped": 1798197857,
       "data": {
-        "anime_id": 619501871,
+        "anime_id": 132452924,
         "title": "Classroom for Heroes",
         "original_title": null,
         "alternative_titles": [],
@@ -394264,9 +394264,9 @@
     "https://anime-sama.tv/catalogue/frieren/": {
       "anime_id": 797334994,
       "name": "Frieren",
-      "last_scraped": 1797026230,
+      "last_scraped": 1798199784,
       "data": {
-        "anime_id": 1331473514,
+        "anime_id": 797334994,
         "title": "Frieren",
         "original_title": null,
         "alternative_titles": [],
@@ -398164,9 +398164,9 @@
     "https://anime-sama.tv/catalogue/dagashi-kashi/": {
       "anime_id": 899486979,
       "name": "Dagashi Kashi",
-      "last_scraped": 1797024388,
+      "last_scraped": 1798198130,
       "data": {
-        "anime_id": 345178602,
+        "anime_id": 899486979,
         "title": "Dagashi Kashi",
         "original_title": null,
         "alternative_titles": [],
@@ -406181,9 +406181,9 @@
     "https://anime-sama.tv/catalogue/ganbare-nakamura-kun/": {
       "anime_id": 1726858800,
       "name": "Ganbare! Nakamura-kun!!",
-      "last_scraped": 1797026603,
+      "last_scraped": 1798200121,
       "data": {
-        "anime_id": 17033540,
+        "anime_id": 1726858800,
         "title": "Ganbare! Nakamura-kun!!",
         "original_title": null,
         "alternative_titles": [],
@@ -415090,9 +415090,9 @@
     "https://anime-sama.tv/catalogue/chocolat-et-vanilla/": {
       "anime_id": 644618378,
       "name": "Chocolat et Vanilla",
-      "last_scraped": 1797023807,
+      "last_scraped": 1798197746,
       "data": {
-        "anime_id": 1960475128,
+        "anime_id": 644618378,
         "title": "Chocolat et Vanilla",
         "original_title": null,
         "alternative_titles": [],
@@ -426364,9 +426364,9 @@
     "https://anime-sama.tv/catalogue/fujimoto-tatsuki-1726/": {
       "anime_id": 1006650296,
       "name": "Fujimoto Tatsuki 17-26",
-      "last_scraped": 1797026285,
+      "last_scraped": 1798199832,
       "data": {
-        "anime_id": 2021103783,
+        "anime_id": 1006650296,
         "title": "Fujimoto Tatsuki 17-26",
         "original_title": null,
         "alternative_titles": [],
@@ -427599,9 +427599,9 @@
     "https://anime-sama.tv/catalogue/card-captor-sakura/": {
       "anime_id": 343098700,
       "name": "Card Captor Sakura",
-      "last_scraped": 1797023584,
+      "last_scraped": 1798197536,
       "data": {
-        "anime_id": 1674004913,
+        "anime_id": 343098700,
         "title": "Card Captor Sakura",
         "original_title": null,
         "alternative_titles": [],
@@ -427676,9 +427676,9 @@
     "https://anime-sama.tv/catalogue/charlotte/": {
       "anime_id": 1237566815,
       "name": "Charlotte",
-      "last_scraped": 1797023724,
+      "last_scraped": 1798197667,
       "data": {
-        "anime_id": 396472478,
+        "anime_id": 1237566815,
         "title": "Charlotte",
         "original_title": null,
         "alternative_titles": [],
@@ -429027,9 +429027,9 @@
     "https://anime-sama.tv/catalogue/fantasy-bishoujo-juniku-oji-san-to/": {
       "anime_id": 451842369,
       "name": "Fantasy Bishoujo Juniku Oji-san to",
-      "last_scraped": 1797025844,
+      "last_scraped": 1798199434,
       "data": {
-        "anime_id": 656594267,
+        "anime_id": 451842369,
         "title": "Fantasy Bishoujo Juniku Oji-san to",
         "original_title": null,
         "alternative_titles": [],
@@ -438806,9 +438806,9 @@
     "https://anime-sama.tv/catalogue/gamers/": {
       "anime_id": 1785351992,
       "name": "Gamers!",
-      "last_scraped": 1797026595,
+      "last_scraped": 1798200115,
       "data": {
-        "anime_id": 983640332,
+        "anime_id": 1785351992,
         "title": "Gamers!",
         "original_title": null,
         "alternative_titles": [],
@@ -439114,9 +439114,9 @@
     "https://anime-sama.tv/catalogue/full-dive/": {
       "anime_id": 1290000491,
       "name": "Full Dive",
-      "last_scraped": 1797026307,
+      "last_scraped": 1798199859,
       "data": {
-        "anime_id": 353150839,
+        "anime_id": 1290000491,
         "title": "Full Dive",
         "original_title": null,
         "alternative_titles": [],
@@ -439566,9 +439566,9 @@
     "https://anime-sama.tv/catalogue/durarara/": {
       "anime_id": 782730361,
       "name": "Durarara!!",
-      "last_scraped": 1797025472,
+      "last_scraped": 1798199097,
       "data": {
-        "anime_id": 21869116,
+        "anime_id": 782730361,
         "title": "Durarara!!",
         "original_title": null,
         "alternative_titles": [],
@@ -441808,9 +441808,9 @@
     "https://anime-sama.tv/catalogue/cherry-magic/": {
       "anime_id": 1408800313,
       "name": "Cherry Magic",
-      "last_scraped": 1797023745,
+      "last_scraped": 1798197688,
       "data": {
-        "anime_id": 156951572,
+        "anime_id": 1408800313,
         "title": "Cherry Magic",
         "original_title": null,
         "alternative_titles": [],
@@ -449167,9 +449167,9 @@
     "https://anime-sama.tv/catalogue/evangelion/": {
       "anime_id": 451837920,
       "name": "Evangelion",
-      "last_scraped": 1797025594,
+      "last_scraped": 1798199205,
       "data": {
-        "anime_id": 263080926,
+        "anime_id": 451837920,
         "title": "Evangelion",
         "original_title": null,
         "alternative_titles": [],
@@ -452119,9 +452119,9 @@
     "https://anime-sama.tv/catalogue/devilman-crybaby/": {
       "anime_id": 172974271,
       "name": "Devilman Crybaby",
-      "last_scraped": 1797025058,
+      "last_scraped": 1798198735,
       "data": {
-        "anime_id": 1030253035,
+        "anime_id": 172974271,
         "title": "Devilman Crybaby",
         "original_title": null,
         "alternative_titles": [],
@@ -452532,9 +452532,9 @@
     "https://anime-sama.tv/catalogue/dandelion/": {
       "anime_id": 1041400070,
       "name": "Dandelion",
-      "last_scraped": 1797024438,
+      "last_scraped": 1798198176,
       "data": {
-        "anime_id": 991057920,
+        "anime_id": 1041400070,
         "title": "Dandelion",
         "original_title": null,
         "alternative_titles": [],
@@ -465866,9 +465866,9 @@
     "https://anime-sama.tv/catalogue/death-march/": {
       "anime_id": 1808345199,
       "name": "Death March",
-      "last_scraped": 1797024684,
+      "last_scraped": 1798198395,
       "data": {
-        "anime_id": 664082478,
+        "anime_id": 1808345199,
         "title": "Death March",
         "original_title": null,
         "alternative_titles": [],
@@ -469619,9 +469619,9 @@
     "https://anime-sama.tv/catalogue/fairy-tail/": {
       "anime_id": 380198483,
       "name": "Fairy Tail",
-      "last_scraped": 1797025697,
+      "last_scraped": 1798199299,
       "data": {
-        "anime_id": 2123790494,
+        "anime_id": 380198483,
         "title": "Fairy Tail",
         "original_title": null,
         "alternative_titles": [],
@@ -485959,9 +485959,9 @@
     "https://anime-sama.tv/catalogue/detective-conan/": {
       "anime_id": 11820787,
       "name": "Detective Conan",
-      "last_scraped": 1797025031,
+      "last_scraped": 1798198711,
       "data": {
-        "anime_id": 975126339,
+        "anime_id": 11820787,
         "title": "Detective Conan",
         "original_title": null,
         "alternative_titles": [],
@@ -500082,9 +500082,9 @@
     "https://anime-sama.tv/catalogue/food-for-the-soul/": {
       "anime_id": 199377097,
       "name": "Food for the Soul",
-      "last_scraped": 1797026121,
+      "last_scraped": 1798199685,
       "data": {
-        "anime_id": 233144477,
+        "anime_id": 199377097,
         "title": "Food for the Soul",
         "original_title": null,
         "alternative_titles": [],
@@ -515117,9 +515117,9 @@
     "https://anime-sama.tv/catalogue/ghost-concert/": {
       "anime_id": 161236137,
       "name": "Ghost Concert",
-      "last_scraped": 1797026696,
+      "last_scraped": 1798200209,
       "data": {
-        "anime_id": 929100942,
+        "anime_id": 161236137,
         "title": "Ghost Concert",
         "original_title": null,
         "alternative_titles": [],
@@ -521386,9 +521386,9 @@
     "https://anime-sama.tv/catalogue/d-gray-man/": {
       "anime_id": 1254083647,
       "name": "D Gray Man",
-      "last_scraped": 1797024346,
+      "last_scraped": 1798198094,
       "data": {
-        "anime_id": 500885053,
+        "anime_id": 1254083647,
         "title": "D Gray Man",
         "original_title": null,
         "alternative_titles": [],
@@ -551648,9 +551648,9 @@
     "https://anime-sama.tv/catalogue/deaimon/": {
       "anime_id": 1375016807,
       "name": "Deaimon",
-      "last_scraped": 1797024677,
+      "last_scraped": 1798198389,
       "data": {
-        "anime_id": 1645818264,
+        "anime_id": 1375016807,
         "title": "Deaimon",
         "original_title": null,
         "alternative_titles": [],
@@ -571593,9 +571593,9 @@
     "https://anime-sama.tv/catalogue/elfen-lied/": {
       "anime_id": 855336656,
       "name": "Elfen Lied",
-      "last_scraped": 1797025533,
+      "last_scraped": 1798199150,
       "data": {
-        "anime_id": 617221052,
+        "anime_id": 855336656,
         "title": "Elfen Lied",
         "original_title": null,
         "alternative_titles": [],
@@ -572791,9 +572791,9 @@
     "https://anime-sama.tv/catalogue/fruits-basket/": {
       "anime_id": 271635989,
       "name": "Fruits Basket",
-      "last_scraped": 1797026268,
+      "last_scraped": 1798199819,
       "data": {
-        "anime_id": 1259124788,
+        "anime_id": 271635989,
         "title": "Fruits Basket",
         "original_title": null,
         "alternative_titles": [],
@@ -586615,9 +586615,9 @@
     "https://anime-sama.tv/catalogue/eromanga-sensei/": {
       "anime_id": 2057467012,
       "name": "Eromanga Sensei",
-      "last_scraped": 1797025581,
+      "last_scraped": 1798199192,
       "data": {
-        "anime_id": 603446844,
+        "anime_id": 2057467012,
         "title": "Eromanga Sensei",
         "original_title": null,
         "alternative_titles": [],
@@ -590125,9 +590125,9 @@
     "https://anime-sama.tv/catalogue/digimon/": {
       "anime_id": 1975641980,
       "name": "Digimon",
-      "last_scraped": 1797025154,
+      "last_scraped": 1798198824,
       "data": {
-        "anime_id": 583875021,
+        "anime_id": 1975641980,
         "title": "Digimon",
         "original_title": null,
         "alternative_titles": [],
@@ -591554,9 +591554,9 @@
     "https://anime-sama.tv/catalogue/dragon-ball-super/": {
       "anime_id": 1925954884,
       "name": "Dragon Ball Super",
-      "last_scraped": 1797025348,
+      "last_scraped": 1798198984,
       "data": {
-        "anime_id": 30257297,
+        "anime_id": 1925954884,
         "title": "Dragon Ball Super",
         "original_title": null,
         "alternative_titles": [],
@@ -600675,9 +600675,9 @@
     "https://anime-sama.tv/catalogue/chihayafuru/": {
       "anime_id": 216471339,
       "name": "Chihayafuru",
-      "last_scraped": 1797023771,
+      "last_scraped": 1798197712,
       "data": {
-        "anime_id": 1339692411,
+        "anime_id": 216471339,
         "title": "Chihayafuru",
         "original_title": null,
         "alternative_titles": [],
@@ -604304,9 +604304,9 @@
     "https://anime-sama.tv/catalogue/fena-pirate-princess/": {
       "anime_id": 1727451189,
       "name": "Fena : Pirate Princess",
-      "last_scraped": 1797025984,
+      "last_scraped": 1798199564,
       "data": {
-        "anime_id": 291216778,
+        "anime_id": 1727451189,
         "title": "Fena : Pirate Princess",
         "original_title": null,
         "alternative_titles": [],
@@ -606063,9 +606063,9 @@
     "https://anime-sama.tv/catalogue/fog-of-five-elements/": {
       "anime_id": 1150207378,
       "name": "Fog of Five Elements",
-      "last_scraped": 1797026107,
+      "last_scraped": 1798199673,
       "data": {
-        "anime_id": 1591149451,
+        "anime_id": 1150207378,
         "title": "Fog of Five Elements",
         "original_title": null,
         "alternative_titles": [],
@@ -606534,9 +606534,9 @@
     "https://anime-sama.tv/catalogue/fuguushoku-kanteishi-ga-jitsu-wa-saikyou-datta/": {
       "anime_id": 1741283323,
       "name": "Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",
-      "last_scraped": 1797026276,
+      "last_scraped": 1798199826,
       "data": {
-        "anime_id": 1958975709,
+        "anime_id": 1741283323,
         "title": "Fuguushoku \"Kanteishi\" ga Jitsu wa Saikyou Datta",
         "original_title": null,
         "alternative_titles": [],
@@ -612923,9 +612923,9 @@
     "https://anime-sama.tv/catalogue/cowboy-bebop/": {
       "anime_id": 495044266,
       "name": "Cowboy Bebop",
-      "last_scraped": 1797024283,
+      "last_scraped": 1798198036,
       "data": {
-        "anime_id": 1757414823,
+        "anime_id": 495044266,
         "title": "Cowboy Bebop",
         "original_title": null,
         "alternative_titles": [],
@@ -617494,9 +617494,9 @@
     "https://anime-sama.tv/catalogue/dark-gathering/": {
       "anime_id": 1709456941,
       "name": "Dark Gathering",
-      "last_scraped": 1797024522,
+      "last_scraped": 1798198252,
       "data": {
-        "anime_id": 74161585,
+        "anime_id": 1709456941,
         "title": "Dark Gathering",
         "original_title": null,
         "alternative_titles": [],
@@ -619738,9 +619738,9 @@
     "https://anime-sama.tv/catalogue/failure-frame/": {
       "anime_id": 1524770389,
       "name": "Failure Frame",
-      "last_scraped": 1797025634,
+      "last_scraped": 1798199241,
       "data": {
-        "anime_id": 513138190,
+        "anime_id": 1524770389,
         "title": "Failure Frame",
         "original_title": null,
         "alternative_titles": [],
@@ -621145,9 +621145,9 @@
     "https://anime-sama.tv/catalogue/dumbbell-nan-kilo-moteru/": {
       "anime_id": 911295879,
       "name": "Dumbbell Nan-Kilo Moteru?",
-      "last_scraped": 1797025446,
+      "last_scraped": 1798199073,
       "data": {
-        "anime_id": 1394862921,
+        "anime_id": 911295879,
         "title": "Dumbbell Nan-Kilo Moteru?",
         "original_title": null,
         "alternative_titles": [],
@@ -642704,9 +642704,9 @@
     "https://anime-sama.tv/catalogue/demon-lord-retry/": {
       "anime_id": 796363794,
       "name": "Demon Lord, Retry!",
-      "last_scraped": 1797024759,
+      "last_scraped": 1798198463,
       "data": {
-        "anime_id": 1686921866,
+        "anime_id": 796363794,
         "title": "Demon Lord, Retry!",
         "original_title": null,
         "alternative_titles": [],
@@ -654934,9 +654934,9 @@
     "https://anime-sama.tv/catalogue/edens-zero/": {
       "anime_id": 2102020042,
       "name": "Edens Zero",
-      "last_scraped": 1797025509,
+      "last_scraped": 1798199127,
       "data": {
-        "anime_id": 1294106106,
+        "anime_id": 2102020042,
         "title": "Edens Zero",
         "original_title": null,
         "alternative_titles": [],
@@ -661273,9 +661273,9 @@
     "https://anime-sama.tv/catalogue/gensou-sangokushi-tengen-reishinki/": {
       "anime_id": 566991097,
       "name": "Gensou Sangokushi : Tengen Reishinki",
-      "last_scraped": 1797026682,
+      "last_scraped": 1798200195,
       "data": {
-        "anime_id": 1741699105,
+        "anime_id": 566991097,
         "title": "Gensou Sangokushi : Tengen Reishinki",
         "original_title": null,
         "alternative_titles": [],
@@ -678411,9 +678411,9 @@
     "https://anime-sama.tv/catalogue/code-breaker/": {
       "anime_id": 2046822032,
       "name": "Code Breaker",
-      "last_scraped": 1797024154,
+      "last_scraped": 1798197919,
       "data": {
-        "anime_id": 2141913636,
+        "anime_id": 2046822032,
         "title": "Code Breaker",
         "original_title": null,
         "alternative_titles": [],
@@ -678436,9 +678436,9 @@
     "https://anime-sama.tv/catalogue/dragon-ball-gt/": {
       "anime_id": 1238956880,
       "name": "Dragon Ball GT",
-      "last_scraped": 1797025330,
+      "last_scraped": 1798198967,
       "data": {
-        "anime_id": 1007852873,
+        "anime_id": 1238956880,
         "title": "Dragon Ball GT",
         "original_title": null,
         "alternative_titles": [],
@@ -681082,9 +681082,9 @@
     "https://anime-sama.tv/catalogue/fuuka/": {
       "anime_id": 1596781580,
       "name": "Fuuka",
-      "last_scraped": 1797026450,
+      "last_scraped": 1798199987,
       "data": {
-        "anime_id": 1202449194,
+        "anime_id": 1596781580,
         "title": "Fuuka",
         "original_title": null,
         "alternative_titles": [],
@@ -681559,9 +681559,9 @@
     "https://anime-sama.tv/catalogue/clevatess/": {
       "anime_id": 272607762,
       "name": "Clevatess",
-      "last_scraped": 1797024139,
+      "last_scraped": 1798197903,
       "data": {
-        "anime_id": 1698138194,
+        "anime_id": 272607762,
         "title": "Clevatess",
         "original_title": null,
         "alternative_titles": [],
@@ -684219,9 +684219,9 @@
     "https://anime-sama.tv/catalogue/dragon-ball-daima/": {
       "anime_id": 1658335727,
       "name": "Dragon Ball DAIMA",
-      "last_scraped": 1797025317,
+      "last_scraped": 1798198954,
       "data": {
-        "anime_id": 1639015631,
+        "anime_id": 1658335727,
         "title": "Dragon Ball DAIMA",
         "original_title": null,
         "alternative_titles": [],
@@ -694662,9 +694662,9 @@
     "https://anime-sama.tv/catalogue/domestic-girlfriend/": {
       "anime_id": 2123987641,
       "name": "Domestic Girlfriend",
-      "last_scraped": 1797025216,
+      "last_scraped": 1798198864,
       "data": {
-        "anime_id": 1175162048,
+        "anime_id": 2123987641,
         "title": "Domestic Girlfriend",
         "original_title": null,
         "alternative_titles": [],
@@ -699093,9 +699093,9 @@
     "https://anime-sama.tv/catalogue/fullmetal-alchemist-brotherhood/": {
       "anime_id": 620911073,
       "name": "FullMetal Alchemist Brotherhood",
-      "last_scraped": 1797026352,
+      "last_scraped": 1798199900,
       "data": {
-        "anime_id": 1882365981,
+        "anime_id": 620911073,
         "title": "FullMetal Alchemist Brotherhood",
         "original_title": null,
         "alternative_titles": [],
@@ -703186,9 +703186,9 @@
     "https://anime-sama.tv/catalogue/darwins-game/": {
       "anime_id": 1153795176,
       "name": "Darwin's Game",
-      "last_scraped": 1797024564,
+      "last_scraped": 1798198291,
       "data": {
-        "anime_id": 852091210,
+        "anime_id": 1153795176,
         "title": "Darwin's Game",
         "original_title": null,
         "alternative_titles": [],
@@ -703637,9 +703637,9 @@
     "https://anime-sama.tv/catalogue/food-court-de-mata-ashita/": {
       "anime_id": 468860495,
       "name": "Food Court de, Mata Ashita",
-      "last_scraped": 1797026114,
+      "last_scraped": 1798199679,
       "data": {
-        "anime_id": 417917221,
+        "anime_id": 468860495,
         "title": "Food Court de, Mata Ashita",
         "original_title": null,
         "alternative_titles": [],
@@ -706450,9 +706450,9 @@
     "https://anime-sama.tv/catalogue/dragon-ie-wo-kau/": {
       "anime_id": 92852735,
       "name": "Dragon Ie wo Kau",
-      "last_scraped": 1797025382,
+      "last_scraped": 1798199013,
       "data": {
-        "anime_id": 1593076472,
+        "anime_id": 92852735,
         "title": "Dragon Ie wo Kau",
         "original_title": null,
         "alternative_titles": [],
@@ -706475,9 +706475,9 @@
     "https://anime-sama.tv/catalogue/classroom-of-the-elite/": {
       "anime_id": 1382917802,
       "name": "Classroom of the Elite",
-      "last_scraped": 1797024109,
+      "last_scraped": 1798197879,
       "data": {
-        "anime_id": 1701490304,
+        "anime_id": 1382917802,
         "title": "Classroom of the Elite",
         "original_title": null,
         "alternative_titles": [],
@@ -709169,9 +709169,9 @@
     "https://anime-sama.tv/catalogue/dead-mount-death-play/": {
       "anime_id": 2040686378,
       "name": "Dead Mount Death Play",
-      "last_scraped": 1797024657,
+      "last_scraped": 1798198368,
       "data": {
-        "anime_id": 1700515191,
+        "anime_id": 2040686378,
         "title": "Dead Mount Death Play",
         "original_title": null,
         "alternative_titles": [],
@@ -710216,9 +710216,9 @@
     "https://anime-sama.tv/catalogue/city-hunter/": {
       "anime_id": 1745849873,
       "name": "City Hunter",
-      "last_scraped": 1797024035,
+      "last_scraped": 1798197812,
       "data": {
-        "anime_id": 1298046249,
+        "anime_id": 1745849873,
         "title": "City Hunter",
         "original_title": null,
         "alternative_titles": [],
@@ -715343,9 +715343,9 @@
     "https://anime-sama.tv/catalogue/darker-than-black/": {
       "anime_id": 760566036,
       "name": "Darker than Black",
-      "last_scraped": 1797024549,
+      "last_scraped": 1798198276,
       "data": {
-        "anime_id": 392438011,
+        "anime_id": 760566036,
         "title": "Darker than Black",
         "original_title": null,
         "alternative_titles": [],
@@ -716889,9 +716889,9 @@
     "https://anime-sama.tv/catalogue/game-center-ibunka-kouryuu/": {
       "anime_id": 1716054868,
       "name": "Game Center Ibunka Kouryuu",
-      "last_scraped": 1797026587,
+      "last_scraped": 1798200108,
       "data": {
-        "anime_id": 1486655065,
+        "anime_id": 1716054868,
         "title": "Game Center Ibunka Kouryuu",
         "original_title": null,
         "alternative_titles": [],
@@ -718946,9 +718946,9 @@
     "https://anime-sama.tv/catalogue/gekkan-mousou-kagaku/": {
       "anime_id": 1472648018,
       "name": "Gekkan Mousou Kagaku",
-      "last_scraped": 1797026651,
+      "last_scraped": 1798200169,
       "data": {
-        "anime_id": 1009881166,
+        "anime_id": 1472648018,
         "title": "Gekkan Mousou Kagaku",
         "original_title": null,
         "alternative_titles": [],
@@ -720626,9 +720626,9 @@
     "https://anime-sama.tv/catalogue/colorful-stage-the-movie-a-miku-who-cant-sing/": {
       "anime_id": 175783033,
       "name": "Colorful Stage! The Movie: A Miku Who Can't Sing",
-      "last_scraped": 1797024219,
+      "last_scraped": 1798197977,
       "data": {
-        "anime_id": 261584638,
+        "anime_id": 175783033,
         "title": "Colorful Stage! The Movie: A Miku Who Can't Sing",
         "original_title": null,
         "alternative_titles": [],
@@ -720988,9 +720988,9 @@
     "https://anime-sama.tv/catalogue/gakusen-toshi-asterisk/": {
       "anime_id": 11606967,
       "name": "Gakusen Toshi Asterisk",
-      "last_scraped": 1797026526,
+      "last_scraped": 1798200053,
       "data": {
-        "anime_id": 771319320,
+        "anime_id": 11606967,
         "title": "Gakusen Toshi Asterisk",
         "original_title": null,
         "alternative_titles": [],
@@ -721679,9 +721679,9 @@
     "https://anime-sama.tv/catalogue/dandadan/": {
       "anime_id": 600699314,
       "name": "Dandadan",
-      "last_scraped": 1797024431,
+      "last_scraped": 1798198170,
       "data": {
-        "anime_id": 1246257553,
+        "anime_id": 600699314,
         "title": "Dandadan",
         "original_title": null,
         "alternative_titles": [],
@@ -725609,9 +725609,9 @@
     "https://anime-sama.tv/catalogue/densetsu-no-yuusha-no-densetsu/": {
       "anime_id": 155902955,
       "name": "Densetsu no Yuusha no Densetsu",
-      "last_scraped": 1797024836,
+      "last_scraped": 1798198532,
       "data": {
-        "anime_id": 318055419,
+        "anime_id": 155902955,
         "title": "Densetsu no Yuusha no Densetsu",
         "original_title": null,
         "alternative_titles": [],
@@ -731469,9 +731469,9 @@
     "https://anime-sama.tv/catalogue/disney-twisted-wonderland/": {
       "anime_id": 48958637,
       "name": "Disney Twisted Wonderland",
-      "last_scraped": 1797025170,
+      "last_scraped": 1798198843,
       "data": {
-        "anime_id": 438330033,
+        "anime_id": 48958637,
         "title": "Disney Twisted Wonderland",
         "original_title": null,
         "alternative_titles": [],
@@ -733029,9 +733029,9 @@
     "https://anime-sama.tv/catalogue/danmachi/": {
       "anime_id": 1152412813,
       "name": "DanMachi",
-      "last_scraped": 1797024494,
+      "last_scraped": 1798198228,
       "data": {
-        "anime_id": 413948838,
+        "anime_id": 1152412813,
         "title": "DanMachi",
         "original_title": null,
         "alternative_titles": [],
@@ -740203,9 +740203,9 @@
     "https://anime-sama.tv/catalogue/danshi-koukousei-no-nichijou/": {
       "anime_id": 1015879305,
       "name": "Danshi Koukousei no Nichijou",
-      "last_scraped": 1797024514,
+      "last_scraped": 1798198246,
       "data": {
-        "anime_id": 339865451,
+        "anime_id": 1015879305,
         "title": "Danshi Koukousei no Nichijou",
         "original_title": null,
         "alternative_titles": [],
@@ -745927,9 +745927,9 @@
     "https://anime-sama.tv/catalogue/demon-lord-and-one-room-hero/": {
       "anime_id": 1607414973,
       "name": "Demon Lord & One Room Hero",
-      "last_scraped": 1797024748,
+      "last_scraped": 1798198450,
       "data": {
-        "anime_id": 1610606955,
+        "anime_id": 1607414973,
         "title": "Demon Lord & One Room Hero",
         "original_title": null,
         "alternative_titles": [],
@@ -747043,9 +747043,9 @@
     "https://anime-sama.tv/catalogue/d-frag/": {
       "anime_id": 1550825007,
       "name": "D-Frag!",
-      "last_scraped": 1797024353,
+      "last_scraped": 1798198100,
       "data": {
-        "anime_id": 1980856296,
+        "anime_id": 1550825007,
         "title": "D-Frag!",
         "original_title": null,
         "alternative_titles": [],
@@ -750187,9 +750187,9 @@
     "https://anime-sama.tv/catalogue/fire-force/": {
       "anime_id": 1972115621,
       "name": "Fire Force",
-      "last_scraped": 1797026030,
+      "last_scraped": 1798199605,
       "data": {
-        "anime_id": 2086896131,
+        "anime_id": 1972115621,
         "title": "Fire Force",
         "original_title": null,
         "alternative_titles": [],
@@ -767982,9 +767982,9 @@
     "https://anime-sama.tv/catalogue/clannad/": {
       "anime_id": 862578392,
       "name": "Clannad",
-      "last_scraped": 1797024061,
+      "last_scraped": 1798197836,
       "data": {
-        "anime_id": 1881270100,
+        "anime_id": 862578392,
         "title": "Clannad",
         "original_title": null,
         "alternative_titles": [],
@@ -770617,9 +770617,9 @@
     "https://anime-sama.tv/catalogue/city-the-animation/": {
       "anime_id": 1365518207,
       "name": "CITY THE ANIMATION",
-      "last_scraped": 1797024041,
+      "last_scraped": 1798197820,
       "data": {
-        "anime_id": 668169277,
+        "anime_id": 1365518207,
         "title": "CITY THE ANIMATION",
         "original_title": null,
         "alternative_titles": [],
@@ -771352,9 +771352,9 @@
     "https://anime-sama.tv/catalogue/date-a-live/": {
       "anime_id": 1142442320,
       "name": "Date a Live",
-      "last_scraped": 1797024606,
+      "last_scraped": 1798198329,
       "data": {
-        "anime_id": 337688599,
+        "anime_id": 1142442320,
         "title": "Date a Live",
         "original_title": null,
         "alternative_titles": [],
@@ -774487,9 +774487,9 @@
     "https://anime-sama.tv/catalogue/clean-freak-aoyama-kun/": {
       "anime_id": 1293996600,
       "name": "Clean Freak ! Aoyama-kun",
-      "last_scraped": 1797024125,
+      "last_scraped": 1798197891,
       "data": {
-        "anime_id": 694402954,
+        "anime_id": 1293996600,
         "title": "Clean Freak ! Aoyama-kun",
         "original_title": null,
         "alternative_titles": [],
@@ -775055,9 +775055,9 @@
     "https://anime-sama.tv/catalogue/dekiru-neko-wa-kyou-mo-yuuutsu/": {
       "anime_id": 29129289,
       "name": "Dekiru Neko wa Kyou mo Yuuutsu",
-      "last_scraped": 1797024734,
+      "last_scraped": 1798198438,
       "data": {
-        "anime_id": 759977540,
+        "anime_id": 29129289,
         "title": "Dekiru Neko wa Kyou mo Yuuutsu",
         "original_title": null,
         "alternative_titles": [],
@@ -775080,9 +775080,9 @@
     "https://anime-sama.tv/catalogue/demon-slave/": {
       "anime_id": 1305351685,
       "name": "Demon Slave",
-      "last_scraped": 1797024772,
+      "last_scraped": 1798198474,
       "data": {
-        "anime_id": 764616573,
+        "anime_id": 1305351685,
         "title": "Demon Slave",
         "original_title": null,
         "alternative_titles": [],
@@ -782159,9 +782159,9 @@
     "https://anime-sama.tv/catalogue/cats-eye/": {
       "anime_id": 1207501590,
       "name": "Cat's Eye",
-      "last_scraped": 1797023642,
+      "last_scraped": 1798197591,
       "data": {
-        "anime_id": 1229955017,
+        "anime_id": 1207501590,
         "title": "Cat's Eye",
         "original_title": null,
         "alternative_titles": [],
@@ -788536,9 +788536,9 @@
     "https://anime-sama.tv/catalogue/ganbare-douki-chan/": {
       "anime_id": 1228672886,
       "name": "Ganbare, Douki-chan",
-      "last_scraped": 1797026609,
+      "last_scraped": 1798200127,
       "data": {
-        "anime_id": 1196674181,
+        "anime_id": 1228672886,
         "title": "Ganbare, Douki-chan",
         "original_title": null,
         "alternative_titles": [],
@@ -789333,9 +789333,9 @@
     "https://anime-sama.tv/catalogue/deadman-wonderland/": {
       "anime_id": 803280463,
       "name": "Deadman Wonderland",
-      "last_scraped": 1797024670,
+      "last_scraped": 1798198382,
       "data": {
-        "anime_id": 35479627,
+        "anime_id": 803280463,
         "title": "Deadman Wonderland",
         "original_title": null,
         "alternative_titles": [],
@@ -790550,9 +790550,9 @@
     "https://anime-sama.tv/catalogue/criminelles-fiancailles/": {
       "anime_id": 1582083899,
       "name": "Criminelles Fiançailles",
-      "last_scraped": 1797024297,
+      "last_scraped": 1798198049,
       "data": {
-        "anime_id": 1867699794,
+        "anime_id": 1582083899,
         "title": "Criminelles Fiançailles",
         "original_title": null,
         "alternative_titles": [],
@@ -792165,9 +792165,9 @@
     "https://anime-sama.tv/catalogue/champignon-witch/": {
       "anime_id": 488072740,
       "name": "Champignon Witch",
-      "last_scraped": 1797023701,
+      "last_scraped": 1798197647,
       "data": {
-        "anime_id": 1011460380,
+        "anime_id": 488072740,
         "title": "Champignon Witch",
         "original_title": null,
         "alternative_titles": [],
@@ -794856,9 +794856,9 @@
     "https://anime-sama.tv/catalogue/free/": {
       "anime_id": 2085093598,
       "name": "Free!",
-      "last_scraped": 1797026217,
+      "last_scraped": 1798199772,
       "data": {
-        "anime_id": 1229306916,
+        "anime_id": 2085093598,
         "title": "Free!",
         "original_title": null,
         "alternative_titles": [],
@@ -795753,9 +795753,9 @@
     "https://anime-sama.tv/catalogue/deca-dence/": {
       "anime_id": 847144842,
       "name": "Deca-Dence",
-      "last_scraped": 1797024718,
+      "last_scraped": 1798198425,
       "data": {
-        "anime_id": 322509306,
+        "anime_id": 847144842,
         "title": "Deca-Dence",
         "original_title": null,
         "alternative_titles": [],
@@ -796923,9 +796923,9 @@
     "https://anime-sama.tv/catalogue/dragon-raja/": {
       "anime_id": 939371581,
       "name": "Dragon Raja",
-      "last_scraped": 1797025408,
+      "last_scraped": 1798199037,
       "data": {
-        "anime_id": 945752242,
+        "anime_id": 939371581,
         "title": "Dragon Raja",
         "original_title": null,
         "alternative_titles": [],
@@ -809731,9 +809731,9 @@
     "https://anime-sama.tv/catalogue/devils-line/": {
       "anime_id": 81050291,
       "name": "Devils' Line",
-      "last_scraped": 1797025065,
+      "last_scraped": 1798198743,
       "data": {
-        "anime_id": 994770629,
+        "anime_id": 81050291,
         "title": "Devils' Line",
         "original_title": null,
         "alternative_titles": [],
@@ -810495,9 +810495,9 @@
     "https://anime-sama.tv/catalogue/food-wars/": {
       "anime_id": 2029409561,
       "name": "Food Wars",
-      "last_scraped": 1797026155,
+      "last_scraped": 1798199713,
       "data": {
-        "anime_id": 371280871,
+        "anime_id": 2029409561,
         "title": "Food Wars",
         "original_title": null,
         "alternative_titles": [],
@@ -815361,9 +815361,9 @@
     "https://anime-sama.tv/catalogue/excel-saga/": {
       "anime_id": 71544383,
       "name": "Excel Saga",
-      "last_scraped": 1797025610,
+      "last_scraped": 1798199219,
       "data": {
-        "anime_id": 2087853962,
+        "anime_id": 71544383,
         "title": "Excel Saga",
         "original_title": null,
         "alternative_titles": [],
@@ -815453,9 +815453,9 @@
     "https://anime-sama.tv/catalogue/fate/": {
       "anime_id": 478648349,
       "name": "Fate",
-      "last_scraped": 1797025977,
+      "last_scraped": 1798199558,
       "data": {
-        "anime_id": 1604838031,
+        "anime_id": 478648349,
         "title": "Fate",
         "original_title": null,
         "alternative_titles": [],
@@ -821342,9 +821342,9 @@
     "https://anime-sama.tv/catalogue/farming-life-in-another-world/": {
       "anime_id": 574848975,
       "name": "Farming Life in Another World",
-      "last_scraped": 1797025863,
+      "last_scraped": 1798199454,
       "data": {
-        "anime_id": 170405146,
+        "anime_id": 574848975,
         "title": "Farming Life in Another World",
         "original_title": null,
         "alternative_titles": [],
@@ -825204,9 +825204,9 @@
     "https://anime-sama.tv/catalogue/chaika-the-coffin-princess/": {
       "anime_id": 1869911535,
       "name": "Chaika the Coffin Princess",
-      "last_scraped": 1797023662,
+      "last_scraped": 1798197610,
       "data": {
-        "anime_id": 886681233,
+        "anime_id": 1869911535,
         "title": "Chaika the Coffin Princess",
         "original_title": null,
         "alternative_titles": [],
@@ -832440,9 +832440,9 @@
     "https://anime-sama.tv/catalogue/gantz/": {
       "anime_id": 1917240856,
       "name": "Gantz",
-      "last_scraped": 1797026629,
+      "last_scraped": 1798200147,
       "data": {
-        "anime_id": 1306154893,
+        "anime_id": 1917240856,
         "title": "Gantz",
         "original_title": null,
         "alternative_titles": [],
@@ -872361,9 +872361,9 @@
     "https://anime-sama.tv/catalogue/dance-dance-danseur/": {
       "anime_id": 1459202540,
       "name": "Dance Dance Danseur",
-      "last_scraped": 1797024418,
+      "last_scraped": 1798198156,
       "data": {
-        "anime_id": 189630142,
+        "anime_id": 1459202540,
         "title": "Dance Dance Danseur",
         "original_title": null,
         "alternative_titles": [],
@@ -872386,9 +872386,9 @@
     "https://anime-sama.tv/catalogue/death-parade/": {
       "anime_id": 1535645739,
       "name": "Death Parade",
-      "last_scraped": 1797024711,
+      "last_scraped": 1798198418,
       "data": {
-        "anime_id": 35205693,
+        "anime_id": 1535645739,
         "title": "Death Parade",
         "original_title": null,
         "alternative_titles": [],
@@ -874440,9 +874440,9 @@
     "https://anime-sama.tv/catalogue/from-overshadowed-to-overpowered/": {
       "anime_id": 1348277144,
       "name": "From Overshadowed to Overpowered",
-      "last_scraped": 1797026237,
+      "last_scraped": 1798199791,
       "data": {
-        "anime_id": 1593875796,
+        "anime_id": 1348277144,
         "title": "From Overshadowed to Overpowered",
         "original_title": null,
         "alternative_titles": [],
@@ -878367,9 +878367,9 @@
     "https://anime-sama.tv/catalogue/coppelion/": {
       "anime_id": 911423305,
       "name": "Coppelion",
-      "last_scraped": 1797024242,
+      "last_scraped": 1798197996,
       "data": {
-        "anime_id": 2027118609,
+        "anime_id": 911423305,
         "title": "Coppelion",
         "original_title": null,
         "alternative_titles": [],
@@ -881390,9 +881390,9 @@
     "https://anime-sama.tv/catalogue/dragon-ball/": {
       "anime_id": 162653888,
       "name": "Dragon Ball",
-      "last_scraped": 1797025310,
+      "last_scraped": 1798198948,
       "data": {
-        "anime_id": 641211547,
+        "anime_id": 162653888,
         "title": "Dragon Ball",
         "original_title": null,
         "alternative_titles": [],
@@ -886625,9 +886625,9 @@
     "https://anime-sama.tv/catalogue/cue/": {
       "anime_id": 28788269,
       "name": "Cue!",
-      "last_scraped": 1797024314,
+      "last_scraped": 1798198063,
       "data": {
-        "anime_id": 80786552,
+        "anime_id": 28788269,
         "title": "Cue!",
         "original_title": null,
         "alternative_titles": [],
@@ -886650,9 +886650,9 @@
     "https://anime-sama.tv/catalogue/claymore/": {
       "anime_id": 911725436,
       "name": "Claymore",
-      "last_scraped": 1797024116,
+      "last_scraped": 1798197885,
       "data": {
-        "anime_id": 659103594,
+        "anime_id": 911725436,
         "title": "Claymore",
         "original_title": null,
         "alternative_titles": [],
@@ -892053,9 +892053,9 @@
     "https://anime-sama.tv/catalogue/farmagia/": {
       "anime_id": 2062519770,
       "name": "Farmagia",
-      "last_scraped": 1797025850,
+      "last_scraped": 1798199441,
       "data": {
-        "anime_id": 628910028,
+        "anime_id": 2062519770,
         "title": "Farmagia",
         "original_title": null,
         "alternative_titles": [],
@@ -892457,9 +892457,9 @@
     "https://anime-sama.tv/catalogue/cannon-busters/": {
       "anime_id": 1599960837,
       "name": "Cannon Busters",
-      "last_scraped": 1797023532,
+      "last_scraped": 1798197491,
       "data": {
-        "anime_id": 750237378,
+        "anime_id": 1599960837,
         "title": "Cannon Busters",
         "original_title": null,
         "alternative_titles": [],
@@ -895059,9 +895059,9 @@
     "https://anime-sama.tv/catalogue/flip-flappers/": {
       "anime_id": 1706484665,
       "name": "Flip Flappers",
-      "last_scraped": 1797026079,
+      "last_scraped": 1798199649,
       "data": {
-        "anime_id": 1873288927,
+        "anime_id": 1706484665,
         "title": "Flip Flappers",
         "original_title": null,
         "alternative_titles": [],
@@ -896271,9 +896271,9 @@
     "https://anime-sama.tv/catalogue/chobits/": {
       "anime_id": 989344620,
       "name": "Chobits",
-      "last_scraped": 1797023800,
+      "last_scraped": 1798197738,
       "data": {
-        "anime_id": 313308695,
+        "anime_id": 989344620,
         "title": "Chobits",
         "original_title": null,
         "alternative_titles": [],
@@ -901313,9 +901313,9 @@
     "https://anime-sama.tv/catalogue/citrus/": {
       "anime_id": 663258509,
       "name": "Citrus",
-      "last_scraped": 1797023864,
+      "last_scraped": 1798197791,
       "data": {
-        "anime_id": 278457374,
+        "anime_id": 663258509,
         "title": "Citrus",
         "original_title": null,
         "alternative_titles": [],
@@ -901646,9 +901646,9 @@
     "https://anime-sama.tv/catalogue/canaan/": {
       "anime_id": 1717174073,
       "name": "Canaan",
-      "last_scraped": 1797023511,
+      "last_scraped": 1798197471,
       "data": {
-        "anime_id": 185359600,
+        "anime_id": 1717174073,
         "title": "Canaan",
         "original_title": null,
         "alternative_titles": [],
@@ -918739,9 +918739,9 @@
     "https://anime-sama.tv/catalogue/can-a-boy-girl-friendship-survive/": {
       "anime_id": 1449678689,
       "name": "Can a Boy-Girl Friendship Survive?",
-      "last_scraped": 1797023504,
+      "last_scraped": 1798197465,
       "data": {
-        "anime_id": 1696002246,
+        "anime_id": 1449678689,
         "title": "Can a Boy-Girl Friendship Survive?",
         "original_title": null,
         "alternative_titles": [],
@@ -942650,9 +942650,9 @@
     "https://anime-sama.tv/catalogue/garouden/": {
       "anime_id": 862782671,
       "name": "Garouden",
-      "last_scraped": 1797026636,
+      "last_scraped": 1798200154,
       "data": {
-        "anime_id": 2090189654,
+        "anime_id": 862782671,
         "title": "Garouden",
         "original_title": null,
         "alternative_titles": [],
@@ -943463,9 +943463,9 @@
     "https://anime-sama.tv/catalogue/chainsmoker-cat/": {
       "anime_id": 399215989,
       "name": "Chainsmoker Cat",
-      "last_scraped": 1797023694,
+      "last_scraped": 1798197641,
       "data": {
-        "anime_id": 1524454824,
+        "anime_id": 399215989,
         "title": "Chainsmoker Cat",
         "original_title": null,
         "alternative_titles": [],
@@ -946726,9 +946726,9 @@
     "https://anime-sama.tv/catalogue/death-note/": {
       "anime_id": 281865177,
       "name": "Death Note",
-      "last_scraped": 1797024698,
+      "last_scraped": 1798198407,
       "data": {
-        "anime_id": 219734662,
+        "anime_id": 281865177,
         "title": "Death Note",
         "original_title": null,
         "alternative_titles": [],
@@ -965761,9 +965761,9 @@
     "https://anime-sama.tv/catalogue/fermat-kitchen/": {
       "anime_id": 469886358,
       "name": "Fermat Kitchen",
-      "last_scraped": 1797025991,
+      "last_scraped": 1798199571,
       "data": {
-        "anime_id": 993320657,
+        "anime_id": 469886358,
         "title": "Fermat Kitchen",
         "original_title": null,
         "alternative_titles": [],
@@ -972901,9 +972901,9 @@
     "https://anime-sama.tv/catalogue/doukyuusei/": {
       "anime_id": 2095716299,
       "name": "Doukyuusei",
-      "last_scraped": 1797025245,
+      "last_scraped": 1798198889,
       "data": {
-        "anime_id": 989357155,
+        "anime_id": 2095716299,
         "title": "Doukyuusei",
         "original_title": null,
         "alternative_titles": [],
@@ -973259,9 +973259,9 @@
     "https://anime-sama.tv/catalogue/fullmetal-alchemist/": {
       "anime_id": 176373232,
       "name": "Fullmetal Alchemist",
-      "last_scraped": 1797026344,
+      "last_scraped": 1798199893,
       "data": {
-        "anime_id": 1468450242,
+        "anime_id": 176373232,
         "title": "Fullmetal Alchemist",
         "original_title": null,
         "alternative_titles": [],
@@ -975638,9 +975638,9 @@
     "https://anime-sama.tv/catalogue/denkigai-no-honya-san/": {
       "anime_id": 1762781612,
       "name": "Denkigai no Honya-san",
-      "last_scraped": 1797024829,
+      "last_scraped": 1798198525,
       "data": {
-        "anime_id": 1563312251,
+        "anime_id": 1762781612,
         "title": "Denkigai no Honya-san",
         "original_title": null,
         "alternative_titles": [],
@@ -978053,9 +978053,9 @@
     "https://anime-sama.tv/catalogue/dusk-maiden-of-amnesia/": {
       "anime_id": 62458371,
       "name": "Dusk Maiden of Amnesia",
-      "last_scraped": 1797025480,
+      "last_scraped": 1798199103,
       "data": {
-        "anime_id": 468646580,
+        "anime_id": 62458371,
         "title": "Dusk Maiden of Amnesia",
         "original_title": null,
         "alternative_titles": [],
@@ -982049,9 +982049,9 @@
     "https://anime-sama.tv/catalogue/corpse-party/": {
       "anime_id": 1103252078,
       "name": "Corpse Party",
-      "last_scraped": 1797024252,
+      "last_scraped": 1798198006,
       "data": {
-        "anime_id": 89446158,
+        "anime_id": 1103252078,
         "title": "Corpse Party",
         "original_title": null,
         "alternative_titles": [],
@@ -982173,9 +982173,9 @@
     "https://anime-sama.tv/catalogue/chillin-in-another-world-with-level-2-super-cheat-powers/": {
       "anime_id": 1345723232,
       "name": "Chillin' in Another World with Level 2 Super Cheat Powers",
-      "last_scraped": 1797023786,
+      "last_scraped": 1798197725,
       "data": {
-        "anime_id": 1593422116,
+        "anime_id": 1345723232,
         "title": "Chillin' in Another World with Level 2 Super Cheat Powers",
         "original_title": null,
         "alternative_titles": [],
@@ -983198,9 +983198,9 @@
     "https://anime-sama.tv/catalogue/cautious-hero/": {
       "anime_id": 897799629,
       "name": "Cautious Hero",
-      "last_scraped": 1797023649,
+      "last_scraped": 1798197598,
       "data": {
-        "anime_id": 656370892,
+        "anime_id": 897799629,
         "title": "Cautious Hero",
         "original_title": null,
         "alternative_titles": [],
@@ -992225,9 +992225,9 @@
     "https://anime-sama.tv/catalogue/fureru/": {
       "anime_id": 709994177,
       "name": "Fureru",
-      "last_scraped": 1797026360,
+      "last_scraped": 1798199906,
       "data": {
-        "anime_id": 387257577,
+        "anime_id": 709994177,
         "title": "Fureru",
         "original_title": null,
         "alternative_titles": [],
@@ -992580,9 +992580,9 @@
     "https://anime-sama.tv/catalogue/cheat-skill-level-up/": {
       "anime_id": 1448623263,
       "name": "Cheat Skill Level Up",
-      "last_scraped": 1797023736,
+      "last_scraped": 1798197680,
       "data": {
-        "anime_id": 1063911161,
+        "anime_id": 1448623263,
         "title": "Cheat Skill Level Up",
         "original_title": null,
         "alternative_titles": [],
@@ -994239,9 +994239,9 @@
     "https://anime-sama.tv/catalogue/gambling-school/": {
       "anime_id": 485811048,
       "name": "Gambling School",
-      "last_scraped": 1797026580,
+      "last_scraped": 1798200102,
       "data": {
-        "anime_id": 1180566600,
+        "anime_id": 485811048,
         "title": "Gambling School",
         "original_title": null,
         "alternative_titles": [],
@@ -1004828,9 +1004828,9 @@
     "https://anime-sama.tv/catalogue/dad-is-a-hero-mom-is-a-spirit-im-a-reincarnator/": {
       "anime_id": 2138102087,
       "name": "Dad Is a Hero, Mom Is a Spirit, I'm a Reincarnator",
-      "last_scraped": 1797024374,
+      "last_scraped": 1798198118,
       "data": {
-        "anime_id": 1329902165,
+        "anime_id": 2138102087,
         "title": "Dad Is a Hero, Mom Is a Spirit, I'm a Reincarnator",
         "original_title": null,
         "alternative_titles": [],
@@ -1008053,9 +1008053,9 @@
     "https://anime-sama.tv/catalogue/genjitsu-no-yohane/": {
       "anime_id": 531679872,
       "name": "Genjitsu no Yohane",
-      "last_scraped": 1797026674,
+      "last_scraped": 1798200188,
       "data": {
-        "anime_id": 1340421343,
+        "anime_id": 531679872,
         "title": "Genjitsu no Yohane",
         "original_title": null,
         "alternative_titles": [],
@@ -1024013,9 +1024013,9 @@
     "https://anime-sama.tv/catalogue/eden-of-the-east/": {
       "anime_id": 1003101703,
       "name": "Eden of The East",
-      "last_scraped": 1797025496,
+      "last_scraped": 1798199115,
       "data": {
-        "anime_id": 154307665,
+        "anime_id": 1003101703,
         "title": "Eden of The East",
         "original_title": null,
         "alternative_titles": [],
@@ -1030795,9 +1030795,9 @@
     "https://anime-sama.tv/catalogue/chain-chronicle/": {
       "anime_id": 1715484289,
       "name": "Chain Chronicle",
-      "last_scraped": 1797023669,
+      "last_scraped": 1798197616,
       "data": {
-        "anime_id": 1039017638,
+        "anime_id": 1715484289,
         "title": "Chain Chronicle",
         "original_title": null,
         "alternative_titles": [],
@@ -1031607,9 +1031607,9 @@
     "https://anime-sama.tv/catalogue/dr-stone/": {
       "anime_id": 646407716,
       "name": "Dr Stone",
-      "last_scraped": 1797025297,
+      "last_scraped": 1798198936,
       "data": {
-        "anime_id": 159923330,
+        "anime_id": 646407716,
         "title": "Dr Stone",
         "original_title": null,
         "alternative_titles": [],
@@ -1035971,9 +1035971,9 @@
     "https://anime-sama.tv/catalogue/dorohedoro/": {
       "anime_id": 283098754,
       "name": "Dorohedoro",
-      "last_scraped": 1797025230,
+      "last_scraped": 1798198876,
       "data": {
-        "anime_id": 1704199816,
+        "anime_id": 283098754,
         "title": "Dorohedoro",
         "original_title": null,
         "alternative_titles": [],
@@ -1037705,9 +1037705,9 @@
     "https://anime-sama.tv/catalogue/flower-and-asura/": {
       "anime_id": 1773237785,
       "name": "Flower and Asura",
-      "last_scraped": 1797026086,
+      "last_scraped": 1798199655,
       "data": {
-        "anime_id": 102548181,
+        "anime_id": 1773237785,
         "title": "Flower and Asura",
         "original_title": null,
         "alternative_titles": [],
@@ -1052160,9 +1052160,9 @@
     "https://anime-sama.tv/catalogue/drifters/": {
       "anime_id": 1107979900,
       "name": "Drifters",
-      "last_scraped": 1797025432,
+      "last_scraped": 1798199061,
       "data": {
-        "anime_id": 1208854817,
+        "anime_id": 1107979900,
         "title": "Drifters",
         "original_title": null,
         "alternative_titles": [],
@@ -1059131,9 +1059131,9 @@
     "https://anime-sama.tv/catalogue/clockwork-planet/": {
       "anime_id": 853569063,
       "name": "Clockwork Planet",
-      "last_scraped": 1797024146,
+      "last_scraped": 1798197909,
       "data": {
-        "anime_id": 861698615,
+        "anime_id": 853569063,
         "title": "Clockwork Planet",
         "original_title": null,
         "alternative_titles": [],
@@ -1066020,9 +1066020,9 @@
     "https://anime-sama.tv/catalogue/cross-ange/": {
       "anime_id": 447381348,
       "name": "Cross Ange",
-      "last_scraped": 1797024306,
+      "last_scraped": 1798198056,
       "data": {
-        "anime_id": 1634886799,
+        "anime_id": 447381348,
         "title": "Cross Ange",
         "original_title": null,
         "alternative_titles": [],
@@ -1071619,9 +1071619,9 @@
     "https://anime-sama.tv/catalogue/gachiakuta/": {
       "anime_id": 1503294225,
       "name": "Gachiakuta",
-      "last_scraped": 1797026494,
+      "last_scraped": 1798200026,
       "data": {
-        "anime_id": 2110888383,
+        "anime_id": 1503294225,
         "title": "Gachiakuta",
         "original_title": null,
         "alternative_titles": [],
@@ -1075339,9 +1075339,9 @@
     "https://anime-sama.tv/catalogue/chou-kaguya-hime/": {
       "anime_id": 1266177693,
       "name": "Chou Kaguya-hime!",
-      "last_scraped": 1797023814,
+      "last_scraped": 1798197753,
       "data": {
-        "anime_id": 1782012919,
+        "anime_id": 1266177693,
         "title": "Chou Kaguya-hime!",
         "original_title": null,
         "alternative_titles": [],
@@ -1079021,9 +1079021,9 @@
     "https://anime-sama.tv/catalogue/gate/": {
       "anime_id": 622126816,
       "name": "Gate",
-      "last_scraped": 1797026643,
+      "last_scraped": 1798200161,
       "data": {
-        "anime_id": 1013040859,
+        "anime_id": 622126816,
         "title": "Gate",
         "original_title": null,
         "alternative_titles": [],
@@ -1130320,9 +1130320,9 @@
     "https://anime-sama.tv/catalogue/ergo-proxy/": {
       "anime_id": 1699448209,
       "name": "Ergo Proxy",
-      "last_scraped": 1797025566,
+      "last_scraped": 1798199179,
       "data": {
-        "anime_id": 106099931,
+        "anime_id": 1699448209,
         "title": "Ergo Proxy",
         "original_title": null,
         "alternative_titles": [],
@@ -1135360,9 +1135360,9 @@
     "https://anime-sama.tv/catalogue/from-the-new-world/": {
       "anime_id": 1640151405,
       "name": "From the New World",
-      "last_scraped": 1797026244,
+      "last_scraped": 1798199798,
       "data": {
-        "anime_id": 2081579234,
+        "anime_id": 1640151405,
         "title": "From the New World",
         "original_title": null,
         "alternative_titles": [],
@@ -1150003,9 +1150003,9 @@
     "https://anime-sama.tv/catalogue/dead-account/": {
       "anime_id": 1584629213,
       "name": "Dead Account",
-      "last_scraped": 1797024629,
+      "last_scraped": 1798198350,
       "data": {
-        "anime_id": 363237211,
+        "anime_id": 1584629213,
         "title": "Dead Account",
         "original_title": null,
         "alternative_titles": [],
@@ -1150661,9 +1150661,9 @@
     "https://anime-sama.tv/catalogue/extraordinary-you/": {
       "anime_id": 1264307176,
       "name": "Extraordinary You",
-      "last_scraped": 1797025619,
+      "last_scraped": 1798199227,
       "data": {
-        "anime_id": 295906186,
+        "anime_id": 1264307176,
         "title": "Extraordinary You",
         "original_title": null,
         "alternative_titles": [],
@@ -1152206,9 +1152206,9 @@
     "https://anime-sama.tv/catalogue/fluffy-paradise/": {
       "anime_id": 1312246118,
       "name": "Fluffy Paradise",
-      "last_scraped": 1797026094,
+      "last_scraped": 1798199662,
       "data": {
-        "anime_id": 1285490347,
+        "anime_id": 1312246118,
         "title": "Fluffy Paradise",
         "original_title": null,
         "alternative_titles": [],
@@ -1152562,9 +1152562,9 @@
     "https://anime-sama.tv/catalogue/colorful/": {
       "anime_id": 210224608,
       "name": "Colorful",
-      "last_scraped": 1797024212,
+      "last_scraped": 1798197970,
       "data": {
-        "anime_id": 261811026,
+        "anime_id": 210224608,
         "title": "Colorful",
         "original_title": null,
         "alternative_titles": [],
@@ -1166970,9 +1166970,9 @@
     "https://anime-sama.tv/catalogue/dies-irae/": {
       "anime_id": 1680271139,
       "name": "Dies Irae",
-      "last_scraped": 1797025146,
+      "last_scraped": 1798198817,
       "data": {
-        "anime_id": 1930418088,
+        "anime_id": 1680271139,
         "title": "Dies Irae",
         "original_title": null,
         "alternative_titles": [],
@@ -1171209,9 +1171209,9 @@
     "https://anime-sama.tv/catalogue/full-metal-panic/": {
       "anime_id": 1646295983,
       "name": "Full Metal Panic",
-      "last_scraped": 1797026331,
+      "last_scraped": 1798199881,
       "data": {
-        "anime_id": 1700328722,
+        "anime_id": 1646295983,
         "title": "Full Metal Panic",
         "original_title": null,
         "alternative_titles": [],
@@ -1181999,9 +1181999,9 @@
     "https://anime-sama.tv/catalogue/firefly-wedding/": {
       "anime_id": 1521989766,
       "name": "Firefly Wedding",
-      "last_scraped": 1797026046,
+      "last_scraped": 1798199619,
       "data": {
-        "anime_id": 27751868,
+        "anime_id": 1521989766,
         "title": "Firefly Wedding",
         "original_title": null,
         "alternative_titles": [],
@@ -1182025,9 +1182025,9 @@
     "https://anime-sama.tv/catalogue/fool-night/": {
       "anime_id": 86769805,
       "name": "Fool Night",
-      "last_scraped": 1797026162,
+      "last_scraped": 1798199720,
       "data": {
-        "anime_id": 1426879302,
+        "anime_id": 86769805,
         "title": "Fool Night",
         "original_title": null,
         "alternative_titles": [],
@@ -1182216,9 +1182216,9 @@
     "https://anime-sama.tv/catalogue/cinderella-chef/": {
       "anime_id": 1956361092,
       "name": "Cinderella Chef",
-      "last_scraped": 1797023850,
+      "last_scraped": 1798197785,
       "data": {
-        "anime_id": 621030448,
+        "anime_id": 1956361092,
         "title": "Cinderella Chef",
         "original_title": null,
         "alternative_titles": [],
@@ -1183088,9 +1183088,9 @@
     "https://anime-sama.tv/catalogue/false-memory/": {
       "anime_id": 942044444,
       "name": "False Memory",
-      "last_scraped": 1797025707,
+      "last_scraped": 1798199307,
       "data": {
-        "anime_id": 941577918,
+        "anime_id": 942044444,
         "title": "False Memory",
         "original_title": null,
         "alternative_titles": [],
@@ -1183473,9 +1183473,9 @@
     "https://anime-sama.tv/catalogue/even-though-im-a-super-timid-noble-girl-i-accepted-the-bet-from-my-cunning-fiance/": {
       "anime_id": 1894750172,
       "name": "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé",
-      "last_scraped": 1797025601,
+      "last_scraped": 1798199211,
       "data": {
-        "anime_id": 964705309,
+        "anime_id": 1894750172,
         "title": "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé",
         "original_title": null,
         "alternative_titles": [],
@@ -1183540,9 +1183540,9 @@
     "https://anime-sama.tv/catalogue/fx-senshi-kurumi-chan/": {
       "anime_id": 1164967205,
       "name": "FX Senshi Kurumi-chan",
-      "last_scraped": 1797026478,
+      "last_scraped": 1798200012,
       "data": {
-        "anime_id": 1480720180,
+        "anime_id": 1164967205,
         "title": "FX Senshi Kurumi-chan",
         "original_title": null,
         "alternative_titles": [],
@@ -1183607,9 +1183607,9 @@
     "https://anime-sama.tv/catalogue/gensou-suikoden/": {
       "anime_id": 1172702713,
       "name": "Gensou Suikoden",
-      "last_scraped": 1797026689,
+      "last_scraped": 1798200203,
       "data": {
-        "anime_id": 2069256571,
+        "anime_id": 1172702713,
         "title": "Gensou Suikoden",
         "original_title": null,
         "alternative_titles": [],
@@ -1184368,9 +1184368,9 @@
     "https://anime-sama.tv/catalogue/doumo-sukina-hito-ni-horegusuri-wo-irai-sareta-majo-desu/": {
       "anime_id": 187574217,
       "name": "Doumo, Sukina Hito ni Horegusuri wo Irai Sareta Majo Desu",
-      "last_scraped": 1797025251,
+      "last_scraped": 1798198896,
       "data": {
-        "anime_id": 1168216517,
+        "anime_id": 187574217,
         "title": "Doumo, Sukina Hito ni Horegusuri wo Irai Sareta Majo Desu",
         "original_title": null,
         "alternative_titles": [],
@@ -1185727,9 +1185727,9 @@
     "https://anime-sama.tv/catalogue/candy-boy/": {
       "anime_id": 1902705332,
       "name": "Candy Boy",
-      "last_scraped": 1797023518,
+      "last_scraped": 1798197478,
       "data": {
-        "anime_id": 2136992458,
+        "anime_id": 1902705332,
         "title": "Candy Boy",
         "original_title": null,
         "alternative_titles": [],
@@ -1185752,9 +1185752,9 @@
     "https://anime-sama.tv/catalogue/chaos-dragon/": {
       "anime_id": 656064973,
       "name": "Chaos Dragon",
-      "last_scraped": 1797023717,
+      "last_scraped": 1798197660,
       "data": {
-        "anime_id": 911403312,
+        "anime_id": 656064973,
         "title": "Chaos Dragon",
         "original_title": null,
         "alternative_titles": [],
@@ -1185777,9 +1185777,9 @@
     "https://anime-sama.tv/catalogue/cheeky-love/": {
       "anime_id": 574374963,
       "name": "Cheeky Love",
-      "last_scraped": 1797023738,
+      "last_scraped": 1798197682,
       "data": {
-        "anime_id": 1629785437,
+        "anime_id": 574374963,
         "title": "Cheeky Love",
         "original_title": null,
         "alternative_titles": [],
@@ -1185802,9 +1185802,9 @@
     "https://anime-sama.tv/catalogue/chi-no-yume/": {
       "anime_id": 865774426,
       "name": "Chi no Yume",
-      "last_scraped": 1797023746,
+      "last_scraped": 1798197689,
       "data": {
-        "anime_id": 784566649,
+        "anime_id": 865774426,
         "title": "Chi no Yume",
         "original_title": null,
         "alternative_titles": [],
@@ -1185827,9 +1185827,9 @@
     "https://anime-sama.tv/catalogue/chii-fuyo/": {
       "anime_id": 1383800341,
       "name": "Chii Fuyo",
-      "last_scraped": 1797023778,
+      "last_scraped": 1798197719,
       "data": {
-        "anime_id": 372077920,
+        "anime_id": 1383800341,
         "title": "Chii Fuyo",
         "original_title": null,
         "alternative_titles": [],
@@ -1185853,9 +1185853,9 @@
     "https://anime-sama.tv/catalogue/choujin-x/": {
       "anime_id": 1004566270,
       "name": "Choujin X",
-      "last_scraped": 1797023815,
+      "last_scraped": 1798197754,
       "data": {
-        "anime_id": 1710558081,
+        "anime_id": 1004566270,
         "title": "Choujin X",
         "original_title": null,
         "alternative_titles": [],
@@ -1185878,9 +1185878,9 @@
     "https://anime-sama.tv/catalogue/choujun-choujou-senpai/": {
       "anime_id": 1553251305,
       "name": "Choujun! Choujou Senpai",
-      "last_scraped": 1797023822,
+      "last_scraped": 1798197761,
       "data": {
-        "anime_id": 478184927,
+        "anime_id": 1553251305,
         "title": "Choujun! Choujou Senpai",
         "original_title": null,
         "alternative_titles": [],
@@ -1185903,9 +1185903,9 @@
     "https://anime-sama.tv/catalogue/cigarette-and-cherry/": {
       "anime_id": 555142940,
       "name": "Cigarette and Cherry",
-      "last_scraped": 1797023831,
+      "last_scraped": 1798197768,
       "data": {
-        "anime_id": 172991179,
+        "anime_id": 555142940,
         "title": "Cigarette and Cherry",
         "original_title": null,
         "alternative_titles": [],
@@ -1185928,9 +1185928,9 @@
     "https://anime-sama.tv/catalogue/city-hall/": {
       "anime_id": 522010739,
       "name": "City Hall",
-      "last_scraped": 1797023869,
+      "last_scraped": 1798197792,
       "data": {
-        "anime_id": 2068528235,
+        "anime_id": 522010739,
         "title": "City Hall",
         "original_title": null,
         "alternative_titles": [],
@@ -1185953,9 +1185953,9 @@
     "https://anime-sama.tv/catalogue/classroom-crisis/": {
       "anime_id": 1325833185,
       "name": "Classroom Crisis",
-      "last_scraped": 1797024075,
+      "last_scraped": 1798197850,
       "data": {
-        "anime_id": 810532500,
+        "anime_id": 1325833185,
         "title": "Classroom Crisis",
         "original_title": null,
         "alternative_titles": [],
@@ -1185978,9 +1185978,9 @@
     "https://anime-sama.tv/catalogue/clover/": {
       "anime_id": 788286586,
       "name": "Clover",
-      "last_scraped": 1797024147,
+      "last_scraped": 1798197912,
       "data": {
-        "anime_id": 994168438,
+        "anime_id": 788286586,
         "title": "Clover",
         "original_title": null,
         "alternative_titles": [],
@@ -1186003,9 +1186003,9 @@
     "https://anime-sama.tv/catalogue/code-lyoko/": {
       "anime_id": 1906923497,
       "name": "Code Lyoko",
-      "last_scraped": 1797024210,
+      "last_scraped": 1798197969,
       "data": {
-        "anime_id": 465266165,
+        "anime_id": 1906923497,
         "title": "Code Lyoko",
         "original_title": null,
         "alternative_titles": [],
@@ -1186028,9 +1186028,9 @@
     "https://anime-sama.tv/catalogue/common-side-effects/": {
       "anime_id": 611403333,
       "name": "Common Side Effects",
-      "last_scraped": 1797024235,
+      "last_scraped": 1798197989,
       "data": {
-        "anime_id": 475342900,
+        "anime_id": 611403333,
         "title": "Common Side Effects",
         "original_title": null,
         "alternative_titles": [],
@@ -1186054,9 +1186054,9 @@
     "https://anime-sama.tv/catalogue/coq-de-combat/": {
       "anime_id": 2020198134,
       "name": "Coq de Combat",
-      "last_scraped": 1797024244,
+      "last_scraped": 1798197997,
       "data": {
-        "anime_id": 934143927,
+        "anime_id": 2020198134,
         "title": "Coq de Combat",
         "original_title": null,
         "alternative_titles": [],
@@ -1186079,9 +1186079,9 @@
     "https://anime-sama.tv/catalogue/coraline/": {
       "anime_id": 490764269,
       "name": "Coraline",
-      "last_scraped": 1797024245,
+      "last_scraped": 1798198000,
       "data": {
-        "anime_id": 2536133,
+        "anime_id": 490764269,
         "title": "Coraline",
         "original_title": null,
         "alternative_titles": [],
@@ -1186105,9 +1186105,9 @@
     "https://anime-sama.tv/catalogue/courage-le-chien-froussard/": {
       "anime_id": 1542560470,
       "name": "Courage, le chien froussard",
-      "last_scraped": 1797024276,
+      "last_scraped": 1798198029,
       "data": {
-        "anime_id": 1436393002,
+        "anime_id": 1542560470,
         "title": "Courage, le chien froussard",
         "original_title": null,
         "alternative_titles": [],
@@ -1186130,9 +1186130,9 @@
     "https://anime-sama.tv/catalogue/crimson-wolf/": {
       "anime_id": 402194341,
       "name": "Crimson Wolf",
-      "last_scraped": 1797024298,
+      "last_scraped": 1798198050,
       "data": {
-        "anime_id": 922371711,
+        "anime_id": 402194341,
         "title": "Crimson Wolf",
         "original_title": null,
         "alternative_titles": [],
@@ -1186155,9 +1186155,9 @@
     "https://anime-sama.tv/catalogue/cyberpunk-edgerunners-2/": {
       "anime_id": 318509745,
       "name": "Cyberpunk: Edgerunners 2",
-      "last_scraped": 1797024328,
+      "last_scraped": 1798198077,
       "data": {
-        "anime_id": 589640734,
+        "anime_id": 318509745,
         "title": "Cyberpunk: Edgerunners 2",
         "original_title": null,
         "alternative_titles": [],
@@ -1186181,9 +1186181,9 @@
     "https://anime-sama.tv/catalogue/dai-dark/": {
       "anime_id": 631346273,
       "name": "Dai Dark",
-      "last_scraped": 1797024398,
+      "last_scraped": 1798198138,
       "data": {
-        "anime_id": 1761658974,
+        "anime_id": 631346273,
         "title": "Dai Dark",
         "original_title": null,
         "alternative_titles": [],
@@ -1186206,9 +1186206,9 @@
     "https://anime-sama.tv/catalogue/danny-phantom/": {
       "anime_id": 123416278,
       "name": "Danny Phantom",
-      "last_scraped": 1797024513,
+      "last_scraped": 1798198245,
       "data": {
-        "anime_id": 1347531803,
+        "anime_id": 123416278,
         "title": "Danny Phantom",
         "original_title": null,
         "alternative_titles": [],
@@ -1186231,9 +1186231,9 @@
     "https://anime-sama.tv/catalogue/dark-machine/": {
       "anime_id": 378337813,
       "name": "Dark Machine",
-      "last_scraped": 1797024530,
+      "last_scraped": 1798198259,
       "data": {
-        "anime_id": 1619150236,
+        "anime_id": 378337813,
         "title": "Dark Machine",
         "original_title": null,
         "alternative_titles": [],
@@ -1186256,9 +1186256,9 @@
     "https://anime-sama.tv/catalogue/datenshi-koumori-kun-no-junai/": {
       "anime_id": 772262166,
       "name": "Datenshi Koumori-kun no Junai",
-      "last_scraped": 1797024608,
+      "last_scraped": 1798198330,
       "data": {
-        "anime_id": 780801268,
+        "anime_id": 772262166,
         "title": "Datenshi Koumori-kun no Junai",
         "original_title": null,
         "alternative_titles": [],
@@ -1186281,9 +1186281,9 @@
     "https://anime-sama.tv/catalogue/day-break-illusion/": {
       "anime_id": 418656611,
       "name": "Day Break Illusion",
-      "last_scraped": 1797024615,
+      "last_scraped": 1798198337,
       "data": {
-        "anime_id": 496929503,
+        "anime_id": 418656611,
         "title": "Day Break Illusion",
         "original_title": null,
         "alternative_titles": [],
@@ -1186306,9 +1186306,9 @@
     "https://anime-sama.tv/catalogue/dead-cells/": {
       "anime_id": 703229228,
       "name": "Dead Cells",
-      "last_scraped": 1797024637,
+      "last_scraped": 1798198356,
       "data": {
-        "anime_id": 2136410993,
+        "anime_id": 703229228,
         "title": "Dead Cells",
         "original_title": null,
         "alternative_titles": [],
@@ -1186331,9 +1186331,9 @@
     "https://anime-sama.tv/catalogue/demons-crest/": {
       "anime_id": 701191525,
       "name": "Demons' Crest",
-      "last_scraped": 1797024820,
+      "last_scraped": 1798198518,
       "data": {
-        "anime_id": 1623729934,
+        "anime_id": 701191525,
         "title": "Demons' Crest",
         "original_title": null,
         "alternative_titles": [],
@@ -1186357,9 +1186357,9 @@
     "https://anime-sama.tv/catalogue/denjin-n/": {
       "anime_id": 1195302947,
       "name": "Denjin N",
-      "last_scraped": 1797024822,
+      "last_scraped": 1798198519,
       "data": {
-        "anime_id": 679354458,
+        "anime_id": 1195302947,
         "title": "Denjin N",
         "original_title": null,
         "alternative_titles": [],
@@ -1186382,9 +1186382,9 @@
     "https://anime-sama.tv/catalogue/defis-extremes/": {
       "anime_id": 1247534146,
       "name": "Défis extrêmes",
-      "last_scraped": 1797025107,
+      "last_scraped": 1798198781,
       "data": {
-        "anime_id": 543757035,
+        "anime_id": 1247534146,
         "title": "Défis extrêmes",
         "original_title": null,
         "alternative_titles": [],
@@ -1186407,9 +1186407,9 @@
     "https://anime-sama.tv/catalogue/dickinson/": {
       "anime_id": 1676591059,
       "name": "Dickinson",
-      "last_scraped": 1797025139,
+      "last_scraped": 1798198811,
       "data": {
-        "anime_id": 63031921,
+        "anime_id": 1676591059,
         "title": "Dickinson",
         "original_title": null,
         "alternative_titles": [],
@@ -1186433,9 +1186433,9 @@
     "https://anime-sama.tv/catalogue/divine-gate/": {
       "anime_id": 133868798,
       "name": "Divine Gate",
-      "last_scraped": 1797025178,
+      "last_scraped": 1798198849,
       "data": {
-        "anime_id": 1351696866,
+        "anime_id": 133868798,
         "title": "Divine Gate",
         "original_title": null,
         "alternative_titles": [],
@@ -1186458,9 +1186458,9 @@
     "https://anime-sama.tv/catalogue/dolly-kill-kill/": {
       "anime_id": 845598915,
       "name": "Dolly Kill Kill",
-      "last_scraped": 1797025186,
+      "last_scraped": 1798198858,
       "data": {
-        "anime_id": 489055841,
+        "anime_id": 845598915,
         "title": "Dolly Kill Kill",
         "original_title": null,
         "alternative_titles": [],
@@ -1186483,9 +1186483,9 @@
     "https://anime-sama.tv/catalogue/dragons/": {
       "anime_id": 1147014038,
       "name": "Dragons",
-      "last_scraped": 1797025414,
+      "last_scraped": 1798199044,
       "data": {
-        "anime_id": 1067144965,
+        "anime_id": 1147014038,
         "title": "Dragons",
         "original_title": null,
         "alternative_titles": [],
@@ -1186508,9 +1186508,9 @@
     "https://anime-sama.tv/catalogue/drama-queen/": {
       "anime_id": 553152481,
       "name": "Drama Queen",
-      "last_scraped": 1797025417,
+      "last_scraped": 1798199045,
       "data": {
-        "anime_id": 1463187332,
+        "anime_id": 553152481,
         "title": "Drama Queen",
         "original_title": null,
         "alternative_titles": [],
@@ -1186533,9 +1186533,9 @@
     "https://anime-sama.tv/catalogue/drcl-midnight-children/": {
       "anime_id": 1837517901,
       "name": "DRCL Midnight Children",
-      "last_scraped": 1797025418,
+      "last_scraped": 1798199047,
       "data": {
-        "anime_id": 1485944641,
+        "anime_id": 1837517901,
         "title": "DRCL Midnight Children",
         "original_title": null,
         "alternative_titles": [],
@@ -1186558,9 +1186558,9 @@
     "https://anime-sama.tv/catalogue/dreamland/": {
       "anime_id": 1033181087,
       "name": "Dreamland",
-      "last_scraped": 1797025425,
+      "last_scraped": 1798199053,
       "data": {
-        "anime_id": 1907430185,
+        "anime_id": 1033181087,
         "title": "Dreamland",
         "original_title": null,
         "alternative_titles": [],
@@ -1186584,9 +1186584,9 @@
     "https://anime-sama.tv/catalogue/ecrire-pour-exister/": {
       "anime_id": 238456703,
       "name": "Ecrire pour Exister",
-      "last_scraped": 1797025483,
+      "last_scraped": 1798199104,
       "data": {
-        "anime_id": 1056688971,
+        "anime_id": 238456703,
         "title": "Ecrire pour Exister",
         "original_title": null,
         "alternative_titles": [],
@@ -1186610,9 +1186610,9 @@
     "https://anime-sama.tv/catalogue/eisen-no-lovelock/": {
       "anime_id": 1627377027,
       "name": "Eisen no Lovelock",
-      "last_scraped": 1797025518,
+      "last_scraped": 1798199136,
       "data": {
-        "anime_id": 627203697,
+        "anime_id": 1627377027,
         "title": "Eisen no Lovelock",
         "original_title": null,
         "alternative_titles": [],
@@ -1186635,9 +1186635,9 @@
     "https://anime-sama.tv/catalogue/el-cazador-de-la-bruja/": {
       "anime_id": 2125987726,
       "name": "El Cazador de la Bruja",
-      "last_scraped": 1797025526,
+      "last_scraped": 1798199143,
       "data": {
-        "anime_id": 2039298651,
+        "anime_id": 2125987726,
         "title": "El Cazador de la Bruja",
         "original_title": null,
         "alternative_titles": [],
@@ -1186660,9 +1186660,9 @@
     "https://anime-sama.tv/catalogue/embers/": {
       "anime_id": 981092004,
       "name": "Embers",
-      "last_scraped": 1797025534,
+      "last_scraped": 1798199150,
       "data": {
-        "anime_id": 2119261760,
+        "anime_id": 981092004,
         "title": "Embers",
         "original_title": null,
         "alternative_titles": [],
@@ -1186685,9 +1186685,9 @@
     "https://anime-sama.tv/catalogue/encanto/": {
       "anime_id": 1439657987,
       "name": "Encanto",
-      "last_scraped": 1797025535,
+      "last_scraped": 1798199152,
       "data": {
-        "anime_id": 630328850,
+        "anime_id": 1439657987,
         "title": "Encanto",
         "original_title": null,
         "alternative_titles": [],
@@ -1186711,9 +1186711,9 @@
     "https://anime-sama.tv/catalogue/enigmatica/": {
       "anime_id": 620222910,
       "name": "Enigmatica",
-      "last_scraped": 1797025552,
+      "last_scraped": 1798199165,
       "data": {
-        "anime_id": 1834816089,
+        "anime_id": 620222910,
         "title": "Enigmatica",
         "original_title": null,
         "alternative_titles": [],
@@ -1186736,9 +1186736,9 @@
     "https://anime-sama.tv/catalogue/evil-heroes/": {
       "anime_id": 964032530,
       "name": "Evil Heroes",
-      "last_scraped": 1797025603,
+      "last_scraped": 1798199213,
       "data": {
-        "anime_id": 678234857,
+        "anime_id": 964032530,
         "title": "Evil Heroes",
         "original_title": null,
         "alternative_titles": [],
@@ -1186761,9 +1186761,9 @@
     "https://anime-sama.tv/catalogue/extracurricular/": {
       "anime_id": 388873321,
       "name": "Extracurricular",
-      "last_scraped": 1797025612,
+      "last_scraped": 1798199220,
       "data": {
-        "anime_id": 923501986,
+        "anime_id": 388873321,
         "title": "Extracurricular",
         "original_title": null,
         "alternative_titles": [],
@@ -1186787,9 +1186787,9 @@
     "https://anime-sama.tv/catalogue/fallen-angels/": {
       "anime_id": 413813908,
       "name": "Fallen Angels",
-      "last_scraped": 1797025698,
+      "last_scraped": 1798199300,
       "data": {
-        "anime_id": 90408438,
+        "anime_id": 413813908,
         "title": "Fallen Angels",
         "original_title": null,
         "alternative_titles": [],
@@ -1186812,9 +1186812,9 @@
     "https://anime-sama.tv/catalogue/falling-into-your-smile/": {
       "anime_id": 1133437614,
       "name": "Falling Into Your Smile",
-      "last_scraped": 1797025700,
+      "last_scraped": 1798199301,
       "data": {
-        "anime_id": 1704913903,
+        "anime_id": 1133437614,
         "title": "Falling Into Your Smile",
         "original_title": null,
         "alternative_titles": [],
@@ -1186837,9 +1186837,9 @@
     "https://anime-sama.tv/catalogue/family-guy/": {
       "anime_id": 1503994137,
       "name": "Family Guy",
-      "last_scraped": 1797025837,
+      "last_scraped": 1798199427,
       "data": {
-        "anime_id": 1926183162,
+        "anime_id": 1503994137,
         "title": "Family Guy",
         "original_title": null,
         "alternative_titles": [],
@@ -1186862,9 +1186862,9 @@
     "https://anime-sama.tv/catalogue/final-space/": {
       "anime_id": 947995957,
       "name": "Final Space",
-      "last_scraped": 1797026010,
+      "last_scraped": 1798199588,
       "data": {
-        "anime_id": 1471743951,
+        "anime_id": 947995957,
         "title": "Final Space",
         "original_title": null,
         "alternative_titles": [],
@@ -1186888,9 +1186888,9 @@
     "https://anime-sama.tv/catalogue/fire-punch/": {
       "anime_id": 810189595,
       "name": "Fire Punch",
-      "last_scraped": 1797026031,
+      "last_scraped": 1798199606,
       "data": {
-        "anime_id": 638557708,
+        "anime_id": 810189595,
         "title": "Fire Punch",
         "original_title": null,
         "alternative_titles": [],
@@ -1186913,9 +1186913,9 @@
     "https://anime-sama.tv/catalogue/foot-2-rue/": {
       "anime_id": 2014914913,
       "name": "Foot 2 Rue",
-      "last_scraped": 1797026186,
+      "last_scraped": 1798199742,
       "data": {
-        "anime_id": 393804039,
+        "anime_id": 2014914913,
         "title": "Foot 2 Rue",
         "original_title": null,
         "alternative_titles": [],
@@ -1186938,9 +1186938,9 @@
     "https://anime-sama.tv/catalogue/full-clearing-another-world-under-a-goddess-with-zero-believers/": {
       "anime_id": 632336697,
       "name": "Full Clearing Another World under a Goddess with Zero Believers",
-      "last_scraped": 1797026299,
+      "last_scraped": 1798199851,
       "data": {
-        "anime_id": 1167084799,
+        "anime_id": 632336697,
         "title": "Full Clearing Another World under a Goddess with Zero Believers",
         "original_title": null,
         "alternative_titles": [],
@@ -1186964,9 +1186964,9 @@
     "https://anime-sama.tv/catalogue/futari-bus/": {
       "anime_id": 372042398,
       "name": "Futari Bus",
-      "last_scraped": 1797026361,
+      "last_scraped": 1798199907,
       "data": {
-        "anime_id": 1777453866,
+        "anime_id": 372042398,
         "title": "Futari Bus",
         "original_title": null,
         "alternative_titles": [],
@@ -1186989,9 +1186989,9 @@
     "https://anime-sama.tv/catalogue/futurama/": {
       "anime_id": 435740384,
       "name": "Futurama",
-      "last_scraped": 1797026443,
+      "last_scraped": 1798199980,
       "data": {
-        "anime_id": 624096732,
+        "anime_id": 435740384,
         "title": "Futurama",
         "original_title": null,
         "alternative_titles": [],
@@ -1187015,9 +1187015,9 @@
     "https://anime-sama.tv/catalogue/fuuma-no-kojirou/": {
       "anime_id": 2101927527,
       "name": "Fuuma no Kojirou",
-      "last_scraped": 1797026463,
+      "last_scraped": 1798199999,
       "data": {
-        "anime_id": 1948205203,
+        "anime_id": 2101927527,
         "title": "Fuuma no Kojirou",
         "original_title": null,
         "alternative_titles": [],
@@ -1187040,9 +1187040,9 @@
     "https://anime-sama.tv/catalogue/gachi-koi-maou-sama/": {
       "anime_id": 1348800099,
       "name": "Gachi Koi Maou-Sama",
-      "last_scraped": 1797026487,
+      "last_scraped": 1798200019,
       "data": {
-        "anime_id": 218149103,
+        "anime_id": 1348800099,
         "title": "Gachi Koi Maou-Sama",
         "original_title": null,
         "alternative_titles": [],
@@ -1187065,9 +1187065,9 @@
     "https://anime-sama.tv/catalogue/gagacha/": {
       "anime_id": 1984079773,
       "name": "Gagacha",
-      "last_scraped": 1797026497,
+      "last_scraped": 1798200027,
       "data": {
-        "anime_id": 1134494789,
+        "anime_id": 1984079773,
         "title": "Gagacha",
         "original_title": null,
         "alternative_titles": [],
@@ -1187090,9 +1187090,9 @@
     "https://anime-sama.tv/catalogue/gakuen-utopia-manabi-straight/": {
       "anime_id": 214709838,
       "name": "Gakuen Utopia Manabi Straight",
-      "last_scraped": 1797026512,
+      "last_scraped": 1798200040,
       "data": {
-        "anime_id": 627009162,
+        "anime_id": 214709838,
         "title": "Gakuen Utopia Manabi Straight",
         "original_title": null,
         "alternative_titles": [],
@@ -1187115,9 +1187115,9 @@
     "https://anime-sama.tv/catalogue/galactik-football/": {
       "anime_id": 1107920499,
       "name": "Galactik Football",
-      "last_scraped": 1797026545,
+      "last_scraped": 1798200070,
       "data": {
-        "anime_id": 1479221765,
+        "anime_id": 1107920499,
         "title": "Galactik Football",
         "original_title": null,
         "alternative_titles": [],
@@ -1187140,9 +1187140,9 @@
     "https://anime-sama.tv/catalogue/gamaran/": {
       "anime_id": 2067295101,
       "name": "Gamaran",
-      "last_scraped": 1797026559,
+      "last_scraped": 1798200084,
       "data": {
-        "anime_id": 863988851,
+        "anime_id": 2067295101,
         "title": "Gamaran",
         "original_title": null,
         "alternative_titles": [],
@@ -1187165,9 +1187165,9 @@
     "https://anime-sama.tv/catalogue/gamaran-le-tournoi-ultime/": {
       "anime_id": 909216089,
       "name": "Gamaran - Le Tournoi ultime",
-      "last_scraped": 1797026560,
+      "last_scraped": 1798200085,
       "data": {
-        "anime_id": 1822919028,
+        "anime_id": 909216089,
         "title": "Gamaran - Le Tournoi ultime",
         "original_title": null,
         "alternative_titles": [],
@@ -1187190,9 +1187190,9 @@
     "https://anime-sama.tv/catalogue/ge-good-ending/": {
       "anime_id": 64267861,
       "name": "GE: Good Ending",
-      "last_scraped": 1797026645,
+      "last_scraped": 1798200162,
       "data": {
-        "anime_id": 1339955362,
+        "anime_id": 64267861,
         "title": "GE: Good Ending",
         "original_title": null,
         "alternative_titles": [],
@@ -1187215,9 +1187215,9 @@
     "https://anime-sama.tv/catalogue/genesis/": {
       "anime_id": 890439156,
       "name": "Genesis",
-      "last_scraped": 1797026667,
+      "last_scraped": 1798200181,
       "data": {
-        "anime_id": 76868920,
+        "anime_id": 890439156,
         "title": "Genesis",
         "original_title": null,
         "alternative_titles": [],
@@ -1187240,9 +1187240,9 @@
     "https://anime-sama.tv/catalogue/ghost-fixers/": {
       "anime_id": 1167411827,
       "name": "Ghost Fixers",
-      "last_scraped": 1797026698,
+      "last_scraped": 1798200210,
       "data": {
-        "anime_id": 1235416237,
+        "anime_id": 1167411827,
         "title": "Ghost Fixers",
         "original_title": null,
         "alternative_titles": [],
@@ -1193905,6 +1193905,19 @@
       "stale": 0,
       "req_count": 5086,
       "duration_s": 2640
+    },
+    {
+      "ts": 1798200214,
+      "mode": "incremental",
+      "catalogue_total": 1846,
+      "animes_total": 1873,
+      "episodes_total": 37619,
+      "new": 0,
+      "updated": 0,
+      "unchanged": 263,
+      "stale": 0,
+      "req_count": 5304,
+      "duration_s": 2761
     }
   ],
   "canonical_host": "anime-sama.tv",
