@@ -269,6 +269,28 @@ class TestIncremental(unittest.TestCase):
         sel = scrap.select_incremental(cats, state, self._args(max_per_run=5))
         self.assertEqual(len(sel), 5)
 
+    def test_priorite_fiches_zero_saison(self):
+        """V2.22 — les fiches à 0 saison passent en tête de rotation (M6)."""
+        cats = [{"url": f"https://anime-sama.tv/catalogue/a{i}/", "name": str(i)}
+                for i in range(100)]
+        known = {c["url"]: {"last_scraped": i, "data": {"seasons": []}}
+                 for i, c in enumerate(cats[:20])}
+        # a0..a9 KO (0 saison, récentes), a10..a19 OK (saisons, récentes),
+        # a20..a89 OK (saisons, anciennes), a90..a99 nouvelles
+        for i in range(10, 90):
+            known[cats[i]["url"]] = {
+                "last_scraped": i,
+                "data": {"seasons": [{"name": "Saison 1", "episodes": []}]},
+            }
+        state = {"animes_scraped": known}
+        sel = scrap.select_incremental(cats, state, self._args())
+        urls = [c["url"] for c in sel]
+        rotation = urls[10:]  # après les 10 nouvelles
+        # les 14 en rotation sont TOUTES des fiches KO (a0..a9 + a10..a13 KO)
+        self.assertEqual(rotation, [
+            f"https://anime-sama.tv/catalogue/a{i}/" for i in range(14)
+        ])
+
 
 class TestHealthcheck(unittest.TestCase):
     def test_chute_episodes_alerte(self):
@@ -295,6 +317,136 @@ class TestUnescape(unittest.TestCase):
         naruto = [c for c in cats if "naruto" in c["url"]][0]
         self.assertNotIn("&quot;", naruto["name"])
         self.assertNotIn("&agrave;", naruto["synopsis"])
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# V2.22 — Nouveau template « oe- » (dumps HTML réels fournis par
+# l'utilisateur le 2026-12-25 : view-source des fiches rick-et-morty et
+# fool-night). Cause du bug « 0 saison » : chemins RELATIFS dans
+# panneauAnime() résolus par OE_BASE, synopsis avalé par le bouton
+# « Voir plus », et à venir : pages saison avec <script data-source="bdd">.
+# ═══════════════════════════════════════════════════════════════════════
+
+class TestTemplateOeSaisons(unittest.TestCase):
+    """Saisons sur les dumps réels du nouveau template oe-."""
+
+    def test_rick_et_morty_12_saisons(self):
+        html = fixture("fiche_rick-et-morty_oe.html")
+        saisons = scrap.parse_seasons_from_page(
+            html, "https://anime-sama.tv/catalogue/rick-et-morty/"
+        )
+        urls = [s["url"] for s in saisons]
+        self.assertEqual(len(saisons), 12, f"12 attendus, got {urls}")
+        for n in range(1, 10):
+            self.assertIn(
+                f"https://anime-sama.tv/catalogue/rick-et-morty/saison{n}/", urls
+            )
+        self.assertIn("https://anime-sama.tv/catalogue/rick-et-morty/oav/", urls)
+        self.assertIn("https://anime-sama.tv/catalogue/rick-et-morty/oav2/", urls)
+        self.assertIn("https://anime-sama.tv/catalogue/rick-et-morty/saison1hs/", urls)
+        # noms conservés (pas de "nom"/"url" de leurre)
+        noms = {s["name"] for s in saisons}
+        self.assertIn("Bushworld Adventures", noms)
+        self.assertIn("President Curtis", noms)
+        self.assertNotIn("nom", noms)
+
+    def test_fool_night_1_saison_scans_exclus(self):
+        html = fixture("fiche_fool-night_oe.html")
+        saisons = scrap.parse_seasons_from_page(
+            html, "https://anime-sama.tv/catalogue/fool-night/"
+        )
+        self.assertEqual(len(saisons), 1)
+        self.assertEqual(saisons[0]["url"],
+                         "https://anime-sama.tv/catalogue/fool-night/saison1/")
+        self.assertEqual(saisons[0]["name"], "Saison 1")
+
+    def test_chemin_absolu_slash_prefix(self):
+        # variante défensive : panneauAnime("Saison 1", "/catalogue/x/saison1/vostfr")
+        html = '<script>panneauAnime("Saison 1", "/catalogue/x-y/saison1/vostfr");</script>'
+        saisons = scrap.parse_seasons_from_page(
+            html, "https://anime-sama.tv/catalogue/x-y/"
+        )
+        self.assertEqual(saisons[0]["url"],
+                         "https://anime-sama.tv/catalogue/x-y/saison1/")
+
+    def test_ancien_template_urls_absolues_toujours_ok(self):
+        # régression : l'ancien format (arcane) doit continuer de passer
+        html = ('<script>panneauAnime("Saison 1", '
+                '"https://anime-sama.tv/catalogue/arcane-saison-1/vostfr/");</script>')
+        saisons = scrap.parse_seasons_from_page(
+            html, "https://anime-sama.tv/catalogue/arcane/"
+        )
+        self.assertEqual(saisons[0]["url"],
+                         "https://anime-sama.tv/catalogue/arcane-saison-1/")
+
+
+class TestTemplateOeSynopsis(unittest.TestCase):
+    """Synopsis sur les dumps réels : jamais le bouton « Voir plus »."""
+
+    def test_fool_night_synopsis_complet(self):
+        html = fixture("fiche_fool-night_oe.html")
+        syn = scrap._extract_fiche_synopsis(html)
+        self.assertTrue(syn.startswith("Dans un lointain futur"),
+                        f"got: {syn[:80]!r}")
+        self.assertNotIn("Voir plus", syn)
+
+    def test_leurres_jamais_captures(self):
+        html = ('<h2>Synopsis</h2><div class="oe-synopsis">'
+                '<button class="oe-voir-plus">Voir plus</button></div>')
+        self.assertEqual(scrap._extract_fiche_synopsis(html), "")
+
+    def test_ancien_template_regex_fallback(self):
+        html = '<div><h2>Synopsis</h2><p class="x">Un vrai texte ancien template.</p></div>'
+        self.assertEqual(scrap._extract_fiche_synopsis(html),
+                         "Un vrai texte ancien template.")
+
+
+class TestBddScript(unittest.TestCase):
+    """Mécanisme épisodes du template oe- (<script data-source="bdd">)."""
+
+    BDD = (
+        '<script data-source="bdd">'
+        'var epsJeton="tok123";'
+        'var eps1=["https://p1/e1.html","https://p1/e2.html"];'
+        'var eps2=["https://p2/e1.html","https://p2/e2.html"];'
+        "</script>"
+    )
+
+    def test_extract_bdd_script(self):
+        self.assertIn("epsJeton", scrap._extract_bdd_script_text(self.BDD))
+        self.assertEqual(scrap._extract_bdd_script_text("<p>rien</p>"), "")
+
+    def test_parse_direct_urls(self):
+        players, refs, final_order = scrap._parse_bdd_players(self.BDD)
+        self.assertEqual(players, {1: ["https://p1/e1.html", "https://p1/e2.html"],
+                                   2: ["https://p2/e1.html", "https://p2/e2.html"]})
+        self.assertEqual(refs, set())
+        self.assertFalse(final_order)
+
+    def test_transposition_sans_ordre_final_swap(self):
+        # quirk du site : sans epsOrdreFinal, players 1/2 échangés par ligne
+        eps = scrap._bdd_players_to_episodes(
+            {1: ["https://p1/e1.html", "https://p1/e2.html"],
+             2: ["https://p2/e1.html", "https://p2/e2.html"]}, False)
+        self.assertEqual(eps[0], ["https://p2/e1.html", "https://p1/e1.html"])
+        self.assertEqual(eps[1], ["https://p2/e2.html", "https://p1/e2.html"])
+
+    def test_transposition_avec_ordre_final(self):
+        eps = scrap._bdd_players_to_episodes(
+            {1: ["https://p1/e1.html"], 2: ["https://p2/e1.html"]}, True)
+        self.assertEqual(eps[0], ["https://p1/e1.html", "https://p2/e1.html"])
+
+    def test_refs_lien_collectees(self):
+        players, refs, _ = scrap._parse_bdd_players(
+            'var epsJeton="t"; var eps1=["lien:42","https://d/e1.html"];'
+        )
+        self.assertEqual(refs, {"42"})
+        self.assertEqual(players[1], ["lien:42", "https://d/e1.html"])
+
+    def test_parse_players_from_js_double_quotes(self):
+        js = 'var eps1=["https://a/1.html","https://a/2.html"];'
+        eps = scrap.parse_players_from_js(js)
+        self.assertEqual(eps, [["https://a/1.html"], ["https://a/2.html"]])
 
 
 if __name__ == "__main__":

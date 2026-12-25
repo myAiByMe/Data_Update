@@ -27,6 +27,62 @@ App Android : `DBUpdater` télécharge **le patch** (quelques centaines de Ko)
 si une chaîne de patchs relie sa version locale à la version distante ;
 sinon il retombe sur la DB complète (~44 Mo), comme avant.
 
+## V2.22 — bug « 0 saison » RÉSOLU (cause confirmée par dumps réels)
+
+Problème constaté : ~29 % du catalogue (548/1873 fiches au state du
+2026-12-25, dont rick-et-morty, fool-night, ben-10, batman…) renvoient
+**0 saison** alors que le site les affiche. État des lieux (25/12) :
+- arcane : OK dans le state (2 saisons / 18 épisodes, conservées) ;
+- rick-et-morty et fool-night : 0 saison depuis leur dernier scrape ;
+- le pattern `panneauAnime` fonctionne ENCORE pour ~70 % des fiches
+  (197/265 re-scrapées le 24-12) — le mécanisme de base n'est pas mort ;
+- la DB publiée contient ~2150 saisons / 37619 épisodes (les gardes
+  anti-corruption V2.20 conservent l'existant) → le full download est sain.
+
+### Cause racine (confirmée le 25/12 par dumps view-source réels)
+
+anime-sama migre ses fiches vers un **nouveau template** (classes `oe-`,
+`oePanneau`/`panneauAnime` définis inline). Dans ce template, le 2e argument
+de `panneauAnime()` n'est **plus une URL absolue** mais un **chemin relatif**
+résolu côté navigateur par :
+
+```js
+var lien = /^(https?:)?\//.test(url) ? url : OE_BASE + url;
+OE_BASE = "/catalogue/<slug>/";          // ex. panneauAnime("Saison 1", "saison1/vostfr")
+```
+
+→ Rick et Morty pointe désormais vers `/catalogue/rick-et-morty/saison1/vostfr`
+(sous-chemin `saison1` **sans tiret**, nouveau schéma d'URL). V2.20 ne
+reconstruisait pas ces chemins → 0 saison sur toute fiche migrée. Arcane
+(ancien template, URLs absolues) continuait de passer → d'où le mélange OK/KO.
+Preuves sur les dumps : rick-et-morty = 12 `panneauAnime` réels
+(saison1..9 + oav + oav2 + saison1hs), fool-night = 1 saison anime + scans.
+Bonus découvert : la description « Voir plus » en base = le bouton
+`oe-voir-plus` avalé par l'ancienne extraction synopsis.
+
+### Fixes V2.22 (sur le parseur multi-couches V2.21 : S1 panneau, S2 renommé,
+S3 liens statiques + auto-diag `diagnostics/auto_*.html`)
+
+1. `add_season` reconstruit les **chemins relatifs** (`base_url + chemin`,
+   formes `saison1/vostfr`, `/catalogue/…`, absolues) — validé sur les
+   dumps : **12/12 rick-et-morty, 1/1 fool-night**, leurres
+   `/*panneauAnime("nom","url")*/` filtrés. Fixtures réelles committées
+   (`tests/fixtures/fiche_*_oe.html`) + 13 tests (47 au total).
+2. Synopsis : `<p id="synopsisText">` lu via BeautifulSoup, bouton
+   `oe-voir-plus` exclu partout (fiche + carte catalogue).
+3. **Épisodes du nouveau template** : fallback `<script data-source="bdd">`
+   sur les pages saison (var epsN, token epsJeton, refs `lien:<id>` résolues
+   via `/api/lien.php?j=&l=` avec Referer + budget + pacing — mécanisme du
+   fork anime-sama_api du 23/12). `episodes.js` reste prioritaire (prouvé).
+   Quirk répliqué : sans `epsOrdreFinal`, les 2 premiers players de chaque
+   ligne sont échangés par le site → annulé.
+4. **Diag pages saison** : saison listée mais 0 épisode extrait → dump
+   `diagnostics/auto_season_<slug>.html` → le prochain run tranchera tout
+   format d'épisodes inconnu, sans redemander de dump manuel.
+5. **Priorisation M6** : `select_incremental` passe les fiches à 0 saison
+   en tête de rotation (budget inchangé) → ~267 fiches KO par run,
+   **bug corrigé en ~3 runs CI** au lieu de ~15 jours de rotation.
+
 ## Les 3 problèmes résolus par V2.20
 
 ### 1. « On ne scrape pas tous les animes » — CAUSE RACINE

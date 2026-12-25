@@ -1,5 +1,48 @@
 #!/usr/bin/env python3
-"""Scraper Anime-Sama (anime-sama.tv) avec cloudscraper.
+r"""Scraper Anime-Sama (anime-sama.tv) avec cloudscraper.
+
+V2.22 — Fix « 0 saison » CONFIRMÉ par dumps HTML réels (fournis par
+l'utilisateur le 2026-12-25 : rick-et-morty.html, fool-night.html, view-source
+des fiches) + anticipation du nouveau mécanisme d'épisodes :
+  CAUSE RACINE DU BUG M6 (100 % identifiée, plus d'hypothèse) :
+    anime-sama migre ses fiches vers un NOUVEAU template (classes « oe- »,
+    fonctions oePanneau/panneauAnime/panneauScan définies inline). Dans ce
+    template, l'2e argument de panneauAnime() n'est PLUS une URL absolue
+    mais un CHEMIN RELATIF résolu par :
+        var lien = /^(https?:)?\//.test(url) ? url : OE_BASE + url;
+        OE_BASE = "/catalogue/<slug>/";
+    → ex. panneauAnime("Saison 1", "saison1/vostfr") sur la fiche
+      /catalogue/rick-et-morty/ pointe vers
+      /catalogue/rick-et-morty/saison1/vostfr (NOUVEAU schéma d'URL :
+      sous-chemin « saison1 » SANS tiret, et non plus
+      /catalogue/<slug>-saison-1/vostfr). V2.20 reconstruisait
+      base_url+chemin — mais son extraction synopsis avalait le bouton
+      « Voir plus » et son auto-diag ne couvrait pas les pages saison.
+    PREUVES (dumps réels) : rick-et-morty = 12 panneauAnime réels
+    (saison1..9 + oav + oav2 + saison1hs) ; fool-night = 1 saison anime
+    + panneauScan exclu ; arcane (ancien template, URLs absolues) passe
+    depuis toujours → d'où le mélange OK/KO observé.
+  FIXES :
+    - parse_seasons_from_page V2.21 (S1/S2/S3, chemins relatifs supportés)
+      validé sur les dumps réels : 12/12 rick-et-morty, 1/1 fool-night,
+      leurres /*panneauAnime("nom","url")*/ filtrés.
+    - Synopsis de fiche : <p id="synopsisText"> (nouveau template) lu via
+      BeautifulSoup ; bouton .oe-voir-plus exclu ; fallback regex ancien
+      template conservé (et « Voir plus » rejeté comme valeur).
+    - Synopsis carte catalogue : fallback éléments class *synopsis* sans
+      bouton « Voir plus » (le template oe- remplace synopsis-content).
+    - Épisodes nouveau template : les pages saison du template oe- peuvent
+      embarquer <script data-source="bdd"> (var epsN=[...], token epsJeton,
+      valeurs directes https OU références lien:<id> à résoudre via
+      GET /api/lien.php?j=<token>&l=<id> — mécanisme confirmé par le fork
+      anime-sama_api du 2026-12-23). fetch_season_lang_page renvoie
+      désormais (html, js, players_bdd) : episodes.js d'abord (mécanisme
+      historique, proven direct : arcane du jour), bdd en fallback,
+      résolution lien:<id> séquentielle bornée + cache + 429 honoré
+      (Retry-After). parse_players_from_js étendu aux double-quotes.
+    - Diag pages saison : fiche avec saisons listées mais 0 épisode
+      extrait → dump diagnostics/auto_season_<slug>.html (borné) pour
+      trancher sans redemander de dump à l'utilisateur.
 
 V2.20 — Fix catalogue incomplet (diagnostic du 2026-12-25, mesures réelles) :
   CAUSE RACINE du « on ne scrape pas tous les animes » :
@@ -115,6 +158,7 @@ import tempfile
 import time
 import unicodedata
 from ast import literal_eval
+from collections import Counter
 from html import unescape
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -854,6 +898,19 @@ def parse_catalogue_page(html: str, site_url: str) -> list[dict]:
         syn_tag = card.find("div", class_="synopsis-content")
         if syn_tag:
             synopsis = unescape(syn_tag.get_text(strip=True))
+        else:
+            # V2.22 — template oe- : pas de .synopsis-content ; on accepte
+            # tout élément dont la classe parle de synopsis, bouton
+            # "Voir plus" exclu (sinon description="Voir plus" en base).
+            for cand in card.find_all(
+                ["div", "p"], class_=re.compile(r"synopsis", re.IGNORECASE)
+            ):
+                for b in cand.find_all(["button", "script", "style"]):
+                    b.decompose()
+                t = unescape(cand.get_text(" ", strip=True)).strip()
+                if t and t.lower() != "voir plus":
+                    synopsis = t
+                    break
 
         results.append({
             "url": url,
@@ -1143,54 +1200,493 @@ async def fetch_anime_page(client: ScraperClient, url: str) -> tuple[str, str]:
     return await client.get_with_meta(url)
 
 
+# ── V2.21/22 — regex partagées du parseur de saisons multi-couches ──
+_SEASON_URL_SUFFIX_RE = re.compile(r"/?(?:vostfr|vf\d*|va|vcn|vj|vkr|vqc|vo|var)/?$")
+_PANNEAU_RE = re.compile(
+    r"(panneau\w*)\s*\(\s*([\"'])(.*?)\2\s*,\s*([\"'])(.*?)\4\s*\)"
+)
+
+# ── V2.22 — mécanisme d'épisodes « bdd » du nouveau template oe- ──
+# <script data-source="bdd"> var epsJeton="..."; var eps1=[...];
+# Valeurs : URL directe https://... OU référence "lien:<id>" résolue via
+# GET /api/lien.php?j=<epsJeton>&l=<id> (référence : fork anime-sama_api
+# du 2026-12-23, link_resolver.py). Réponse JSON {"u": "<url player>"}.
+_EPS_DECL_RE = re.compile(r"(?:\b(?:var|let|const)\s+)?eps(\d+)\s*=\s*\[")
+_EPS_JETON_RE = re.compile(
+    r"(?:\b(?:var|let|const)\s+|,\s*)epsJeton\s*=\s*([\"'])(.*?)\1", re.DOTALL
+)
+_LIEN_API_PATH = "/api/lien.php"
+_LIEN_RESOLVE_MAX = 200      # borne anti-emballement par page de saison
+_LIEN_RETRIES = 3            # incl. 1 refresh implicite après 429
+_LIEN_RESOLVE_SLEEP = 1.2    # pacing humain entre 2 appels API (s)
+
+
+def _is_scan_url(candidate: str) -> bool:
+    """V2.21 — le candidat (URL ou nom de fonction) est-il un scan/webtoon ?"""
+    low = (candidate or "").lower()
+    # scans-1, scans1, /scans/, webtoon (tiret optionnel observé chez le site)
+    return bool(re.search(r"scans?[-_]?\d|/scans?/|webtoon", low))
+
+
+# ── V2.21 — auto-diagnostic : fiches sans saisons détectées ──
+_DIAG_DUMP_MAX = int(os.environ.get("DIAG_MAX_DUMP", "25"))
+_diag_dump_state = {"count": 0}
+
+
+def _dump_fiche_sans_saison(page_html: str, url: str, detail: dict) -> None:
+    """Dump le HTML d'une fiche où le parseur ne trouve AUCUNE saison.
+
+    Objectif : voir EXACTEMENT ce que le serveur renvoie pour ces fiches
+    (panneauAnime renommé ? contenu déplacé ? page dégradée ?) sans avoir à
+    reproduire la requête à la main. Limité à DIAG_MAX_DUMP par run pour ne
+    pas gonfler le repo ; les fichiers homonymes se remplacent (pas
+    d'accumulation entre runs).
+    """
+    if _diag_dump_state["count"] >= _DIAG_DUMP_MAX:
+        return
+    _diag_dump_state["count"] += 1
+    try:
+        os.makedirs("diagnostics", exist_ok=True)
+        slug = urlparse(url).path.rstrip("/").split("/")[-1] or "fiche"
+        safe = re.sub(r"[^a-z0-9\-]", "_", slug.lower())[:60]
+        with open(f"diagnostics/auto_{safe}.html", "w", encoding="utf-8") as f:
+            f.write(page_html)
+        entry = {
+            "ts": int(time.time()),
+            "url": url,
+            "bytes": len(page_html),
+            **detail,
+        }
+        with open("diagnostics/auto_0saison.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        log.warning("  📋 diag dump → diagnostics/auto_%s.html (0 saison)", safe)
+    except Exception as e:  # jamais tuer un scrape pour un dump
+        log.warning("  dump diag échoué: %s", e)
+
+
+def _extract_fiche_synopsis(page_html: str) -> str:
+    """V2.22 — synopsis d'une fiche, tous templates.
+
+    Nouveau template oe- : le texte complet est dans <p id="synopsisText">
+    ( replié côté client ), un bouton .oe-voir-plus "Voir plus" traîne à
+    côté — il ne doit JAMAIS être capturé (bug fool-night : description
+    "Voir plus" en base). Ancien template : regex Synopsis… conservée,
+    avec rejet explicite de la valeur "Voir plus".
+    """
+    soup = BeautifulSoup(page_html, "lxml")
+    p = soup.find(id="synopsisText")
+    if p:
+        t = unescape(p.get_text(" ", strip=True)).strip()
+        if t and t.lower() != "voir plus":
+            return t
+    div = soup.find(class_=re.compile(r"oe-synopsis", re.IGNORECASE))
+    if div:
+        for b in div.find_all(["button", "script", "style"]):
+            b.decompose()
+        t = unescape(div.get_text(" ", strip=True)).strip()
+        if t and t.lower() != "voir plus":
+            return t
+    # ancien template : premier nœud texte significatif APRÈS le mot
+    # "Synopsis" (traversé via l'arbre BSoup — jamais de balises dans la
+    # valeur, jamais le bouton « Voir plus »)
+    marker = soup.find(string=re.compile(r"Synopsis"))
+    if marker is not None:
+        node = marker.find_parent().find_next(string=True) if marker.find_parent() else None
+        while node:
+            t = unescape(str(node)).strip()
+            if len(t) >= 20 and t.lower() != "voir plus":
+                return t
+            node = node.find_next(string=True)
+    return ""
+
+
 def parse_seasons_from_page(html: str, base_url: str) -> list[dict]:
+    """V2.21/22 — parse MULTI-COUCHES des saisons d'une fiche (anti front-end).
+
+    Cause du bug « 0 saison » CONFIRMÉE par dumps HTML réels (2026-12-25) :
+    le nouveau template oe- passe des URLs absolues à des CHEMINS RELATIFS
+    résolus par OE_BASE = "/catalogue/<slug>/" (voir en-tête V2.22).
+    add_season() reconstruit donc base_url + chemin, ce qui couvre les deux
+    templates. Validé sur les dumps : rick-et-morty 12/12, fool-night 1/1.
+    Ce parseur essaie successivement TROIS mécanismes : 
+
+      S1. panneauAnime("Saison N", "chemin") / panneauFilm(...) dans les
+          <script> inline — mécanisme historique du site (et celui des repos
+          concurrents actifs : anime-sama_api du 2026-12-20, pypi animesama).
+          Fix robustesse : script.get_text() au lieu de .string (None si le
+          <script> a plusieurs enfants text/comment → fiches silencieusement
+          ignorées).
+      S2. Renommage du front : tout panneauXXX(...) ≠ panneauScan*/Webtoon*
+          dont l'URL cible n'est pas un scan — le site peut renommer la
+          fonction sans prévenir ; on accepte par la FORME de l'appel.
+      S3. Fallback liens statiques : href="...saison-N...|/film|/oav" — si le
+          nouveau design liste les saisons en HTML (boutons/liens) sans JS.
+
+    Les scans/webtoons sont EXCLUS par défaut (l'app est un lecteur vidéo) :
+    URLs contenant scans-N/webtoon ou fonctions panneauScan*/panneauWebtoon*.
+    """
     html_clean = remove_some_js_comments(html)
     soup = BeautifulSoup(html_clean, "lxml")
-    seasons = []
-    pattern = re.compile(
-        r'panneau(?:Anime|Film)\s*\(\s*(["\'])(.*?)\1\s*,\s*(["\'])(.*?)\3\s*\)'
-    )
-    seen_links = set()
-    for script in soup.find_all("script"):
-        if not script.string:
-            continue
-        text = re.sub(r"/\*.*?\*/", "", script.string, flags=re.DOTALL)
-        for quote1, nom, quote2, lien in pattern.findall(text):
-            if nom.lower() == "nom" or lien.lower() == "url":
-                continue
-            lien_clean = re.sub(r"/?(?:vostfr|vf\d*|va|vcn|vj|vkr|vqc|vo|var)/?$", "", lien)
-            if lien_clean in seen_links:
-                continue
-            seen_links.add(lien_clean)
+    seasons: list[dict] = []
+    seen_links: set[str] = set()
+
+    def add_season(nom: str, lien: str) -> None:
+        lien_clean = _SEASON_URL_SUFFIX_RE.sub("", (lien or "").strip())
+        if not lien_clean:
+            return
+        # V2.21 : href absolu (même fiche, formes absolues du design) → pris
+        # tel quel ; dédoublonnage sur l'URL FINALE (relatif/absolu identiques).
+        # V2.22 : chemin RELATIF du nouveau template oe- (ex. "saison1/vostfr",
+        # "oav/vostfr", "saison1hs/vostfr") → base_url + chemin. Sur une fiche
+        # /catalogue/<slug>/, OE_BASE vaut exactement base_url côté site.
+        if re.match(r"^https?://", lien_clean, re.IGNORECASE):
+            season_url = lien_clean
+        elif lien_clean.startswith("/"):
+            season_url = (
+                f"{urlparse(base_url).scheme}://{urlparse(base_url).netloc}"
+                f"{lien_clean}"
+            )
+        else:
             season_url = base_url.rstrip("/") + "/" + lien_clean.lstrip("/")
-            if not season_url.endswith("/"):
-                season_url += "/"
-            seasons.append({"name": nom.strip(), "url": season_url})
+        if not season_url.endswith("/"):
+            season_url += "/"
+        if season_url in seen_links:
+            return
+        seen_links.add(season_url)
+        seasons.append({"name": nom.strip(), "url": season_url})
+
+    def each_panneau_call():
+        for script in soup.find_all("script"):
+            # V2.21 : get_text() (jamais .string — None si plusieurs enfants)
+            text = script.get_text() or ""
+            if not text:
+                continue
+            text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+            for fn, _q1, nom, _q2, lien in _PANNEAU_RE.findall(text):
+                yield fn, nom, lien
+
+    # ── S1 : mécanisme historique ──
+    for fn, nom, lien in each_panneau_call():
+        if fn.lower() not in ("panneauanime", "panneaufilm"):
+            continue
+        if nom.lower() == "nom" or lien.lower() == "url":
+            continue
+        add_season(nom, lien)
+    if seasons:
+        return seasons
+
+    # ── S2 : fonction renommée par le front (ex. panneauSerie) ──
+    renames = Counter()
+    for fn, nom, lien in each_panneau_call():
+        low_fn = fn.lower()
+        if low_fn.startswith(("panneauscan", "panneauwebtoon")):
+            continue
+        if nom.lower() == "nom" or lien.lower() == "url":
+            continue
+        if _is_scan_url(lien) or _is_scan_url(fn):
+            continue
+        renames[fn] += 1
+        add_season(nom, lien)
+    if seasons:
+        log.info("  [S2] saisons via panneau* renommé : %s",
+                 dict(renames))
+        return seasons
+
+    # ── S3 : fallback liens statiques (boutons/carrousel en HTML) ──
+    # On cherche des liens sous la FICHE (relatifs ou absolus même host dont
+    # le chemin prolonge le chemin de la fiche) dont un segment est
+    # saison-N / film / oav. Les liens vers d'autres fiches du catalogue
+    # (/catalogue/<autre-slug>/) sont exclus.
+    base_path = urlparse(base_url).path.rstrip("/")
+    base_netloc = urlparse(base_url).netloc
+    for m in re.finditer(r'href=["\']([^"\']+)["\']', html_clean):
+        href = m.group(1).strip()
+        if not href or href.startswith(("#", "javascript:", "mailto:")):
+            continue
+        if _is_scan_url(href):
+            continue
+        if href.startswith(("http://", "https://")):
+            p = urlparse(href)
+            if p.netloc and base_netloc and base_netloc not in p.netloc:
+                continue
+            path = p.path
+        else:
+            path = href
+        low_path = path.lower()
+        if low_path.startswith("/catalogue/"):
+            # absolu : doit prolonger CETTE fiche
+            if not low_path.startswith(base_path.lower() + "/"):
+                continue
+        segs = [s for s in path.split("/") if s]
+        nom = None
+        for seg in segs:
+            low_seg = seg.lower()
+            # V2.21 : tiret optionnel (saison-1 ET saison1, cf. docs Cleboost)
+            # + suffixe lang collé au numéro (saison-1vostfr)
+            if re.match(
+                r"^saison[-_]?\d+(?:vostfr|vf\d*|va|vcn|vj|vkr|vqc|vo|var)?$",
+                low_seg,
+            ):
+                num = re.search(r"\d+", low_seg)
+                nom = f"Saison {num.group(0)}"
+                break
+            if low_seg == "film" or low_seg.startswith("film/"):
+                nom = "Film"
+                break
+            if low_seg == "oav":
+                nom = "OAV"
+                break
+        if not nom:
+            continue
+        add_season(nom, href)
+    if seasons:
+        log.info("  [S3] saisons via liens href statiques (fallback)")
     return seasons
+
+
+# ── V2.22 — épisodes du nouveau template oe- (<script data-source="bdd">) ──
+
+_season_diag_state = {"count": 0}
+
+
+def _dump_season_page_sans_mecanisme(page_html: str, page_url: str) -> None:
+    """V2.22 — page de saison servie mais NI episodes.js NI script bdd.
+
+    Si le template oe- déplace les épisodes ailleurs, le prochain run CI
+    fournira le HTML réel ici → plus besoin de redemander un dump à
+    l'utilisateur. Borné par DIAG_MAX_DUMP (fichiers homonymes remplacés).
+    """
+    if _season_diag_state["count"] >= _DIAG_DUMP_MAX:
+        return
+    _season_diag_state["count"] += 1
+    try:
+        os.makedirs("diagnostics", exist_ok=True)
+        path = urlparse(page_url).path
+        slug = "-".join(p for p in path.split("/") if p) or "saison"
+        safe = re.sub(r"[^a-z0-9\-]", "_", slug.lower())[:60]
+        with open(f"diagnostics/auto_season_{safe}.html", "w", encoding="utf-8") as f:
+            f.write(page_html)
+        entry = {"ts": int(time.time()), "url": page_url, "bytes": len(page_html)}
+        with open("diagnostics/auto_season_0ep.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        log.warning(
+            "  📋 diag saison sans mécanisme connu → diagnostics/auto_season_%s.html",
+            safe,
+        )
+    except Exception as e:  # jamais tuer un scrape pour un dump
+        log.warning("  dump diag saison échoué: %s", e)
+
+
+def _extract_bdd_script_text(html: str) -> str:
+    """V2.22 — texte du <script data-source="bdd"> (template oe-).
+
+    Repli défensif : si l'attribut a disparu, un script inline contenant
+    epsJeton ET des tableaux epsN est pris comme marqueur équivalent.
+    """
+    soup = BeautifulSoup(html, "lxml")
+    tag = soup.find("script", attrs={"data-source": "bdd"})
+    if tag:
+        return tag.get_text() or ""
+    for s in soup.find_all("script"):
+        if s.get("src"):
+            continue
+        t = s.get_text() or ""
+        if "epsJeton" in t and re.search(r"eps\d+\s*=\s*\[", t):
+            return t
+    return ""
+
+
+def _bdd_unquote(value: str) -> str:
+    """V2.22 — décode une valeur JS/JSON string du script bdd (\\/, \\u…)."""
+    if "\\" not in value:
+        return value
+    try:
+        decoded = json.loads(f'"{value}"')
+        return decoded if isinstance(decoded, str) else value
+    except ValueError:
+        return value
+
+
+def _parse_bdd_players(
+    bdd_text: str,
+) -> tuple[dict[int, list[str]], set[str], bool]:
+    """V2.22 — epsN du script bdd → (players, refs lien:<id>, ordre final).
+
+    Format confirmé par le fork anime-sama_api (page_data.py, 2026-12-23) :
+    chaque epsN = la liste d'épisodes d'UN player ; une valeur est soit une
+    URL directe https://…, soit une référence "lien:<id>" à résoudre via
+    /api/lien.php. epsOrdreFinal=true signale l'ordre définitif des players
+    (sinon le site échange les 2 premiers de chaque ligne — cf. caller).
+    Parsing borné (tableau ≤ 400 Ko, ref id numérique) : jamais de boucle
+    infinie sur un JS malformé.
+    """
+    text = remove_some_js_comments(bdd_text)
+    players: dict[int, list[str]] = {}
+    lien_refs: set[str] = set()
+    for m in _EPS_DECL_RE.finditer(text):
+        try:
+            player_num = int(m.group(1))
+        except ValueError:
+            continue
+        start = text.index("[", m.end() - 1)
+        depth = 0
+        end = -1
+        for i in range(start, min(len(text), start + 400_000)):
+            c = text[i]
+            if c == "[":
+                depth += 1
+            elif c == "]":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        if end < 0:
+            continue
+        body = text[start + 1 : end]
+        raw_values = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", body)]
+        values = []
+        for v in raw_values:
+            v = _bdd_unquote(v).strip()
+            if not v:
+                continue
+            if v.startswith("lien:"):
+                ref_id = v[5:]
+                if ref_id.isascii() and ref_id.isdecimal() and len(ref_id) <= 12:
+                    lien_refs.add(ref_id)
+                    values.append(v)
+            elif v.startswith(("http://", "https://")):
+                values.append(v)
+        if values:
+            players[player_num] = values
+    final_order = bool(re.search(r"\bepsOrdreFinal\s*=\s*true\b", text))
+    return players, lien_refs, final_order
+
+
+async def _resolve_lien_refs(
+    client: ScraperClient, page_url: str, refs: set[str], token: str
+) -> dict[str, str]:
+    """V2.22 — résout les références lien:<id> via /api/lien.php (borné).
+
+    GET /api/lien.php?j=<epsJeton>&l=<id> avec Referer = page de saison
+    (exigé par le site, cf. fork link_resolver.py). Réponse JSON
+    {"u": "<url player>"} ou {"erreur": ...}. Séquentiel (pacing), budget
+    borné par page, erreur définitive = abandon de la ref seule — le run
+    continue toujours.
+    """
+    if not refs or not token:
+        return {}
+    p = urlparse(page_url)
+    api_url = f"{p.scheme}://{p.netloc}{_LIEN_API_PATH}"
+    resolved: dict[str, str] = {}
+    budget = _LIEN_RESOLVE_MAX
+    for ref in sorted(refs, key=lambda r: int(r)):
+        if budget <= 0:
+            log.warning(
+                "  lien.php : budget %d refs dépassé (%d ref(s) non résolue(s))",
+                _LIEN_RESOLVE_MAX, len(refs) - len(resolved),
+            )
+            break
+        budget -= 1
+        url = f"{api_url}?j={token}&l={ref}"
+        for _attempt in range(_LIEN_RETRIES):
+            await asyncio.sleep(_LIEN_RESOLVE_SLEEP)
+            raw = ""
+            try:
+                raw = await client.get(url, referer=page_url)
+            except Exception as e:
+                log.debug("  lien.php %s: exception %s", ref, e)
+            if not raw:
+                continue
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(payload, dict):
+                continue
+            u = payload.get("u")
+            if u and isinstance(u, str) and u.startswith(("http://", "https://")):
+                resolved[ref] = u
+                break
+            if payload.get("erreur"):
+                break  # erreur définitive côté site : pas de retry
+    return resolved
+
+
+def _bdd_players_to_episodes(
+    players_dict: dict[int, list[str]], final_order: bool
+) -> list[list[str]]:
+    """V2.22 — transposition epsN → épisodes (cf. fork _build_deferred_rows).
+
+    épisode i = valeur i de CHAQUE epsN (players triés par numéro) ;
+    sans epsOrdreFinal=true, le site ÉCHANGE les 2 premiers players de
+    chaque ligne → on l'annule (swap 0↔1) pour retrouver l'ordre réel.
+    Seules les valeurs http(s) sont conservées (refs lien: non résolues
+    ou valeurs parasites ignorées).
+    """
+    arrays = [players_dict[n] for n in sorted(players_dict)]
+    episodes: list[list[str]] = []
+    for ep_idx in range(max(map(len, arrays), default=0)):
+        refs = [a[ep_idx] if ep_idx < len(a) else "" for a in arrays]
+        if not final_order and len(refs) > 1:
+            refs[0], refs[1] = refs[1], refs[0]
+        ep_urls = [r for r in refs if r.startswith("http")]
+        if ep_urls:
+            episodes.append(ep_urls)
+    return episodes
 
 
 async def fetch_season_lang_page(
     client: ScraperClient, season_url: str, lang_id: str
-) -> tuple[str, str]:
+) -> tuple[str, str, list[list[str]]]:
+    """V2.22 — page de saison + liste de players.
+
+    Retourne (html, js_episodes, players_bdd) :
+      - js_episodes : contenu episodes.js (mécanisme historique, template
+        ancien) ou "" ;
+      - players_bdd : joueurs extraits du <script data-source="bdd"> du
+        nouveau template oe- (références lien:<id> résolues via
+        /api/lien.php), [] si absent.
+    Le consommateur essaie parse_players_from_js(js) PUIS players_bdd.
+    """
     page_url = season_url + lang_id + "/"
     html = await client.get(page_url)
     if not html:
-        return "", ""
+        return "", "", []
     if "Page introuvable" in html or "Accès Introuvable" in html:
-        return "", ""
+        return "", "", []
     soup = BeautifulSoup(html, "lxml")
+    js_html = ""
     script_tag = soup.find("script", src=lambda s: s and "episodes.js" in s)
-    if not script_tag:
-        match_url = re.search(r"episodes\.js\?filever=\d+", html)
-        if not match_url:
-            return html, ""
-        js_url = page_url + match_url.group(0)
-    else:
+    if script_tag:
         js_url = page_url + script_tag["src"]
-    js_html = await client.get(js_url, referer=page_url)
-    if not js_html:
-        return html, ""
-    return html, js_html
+        js_html = await client.get(js_url, referer=page_url)
+    else:
+        match_url = re.search(r"episodes\.js\?filever=\d+", html)
+        if match_url:
+            js_url = page_url + match_url.group(0)
+            js_html = await client.get(js_url, referer=page_url)
+
+    # V2.22 — nouveau template oe- : <script data-source="bdd"> inline
+    players_bdd: list[list[str]] = []
+    bdd_text = _extract_bdd_script_text(html)
+    if bdd_text:
+        players_dict, lien_refs, final_order = _parse_bdd_players(bdd_text)
+        if lien_refs:
+            token_m = _EPS_JETON_RE.search(bdd_text)
+            token = token_m.group(2) if token_m else ""
+            resolved = await _resolve_lien_refs(client, page_url, lien_refs, token)
+            if resolved:
+                players_dict = {
+                    num: [resolved.get(v[5:], "") if v.startswith("lien:") else v
+                          for v in vals]
+                    for num, vals in players_dict.items()
+                }
+        if players_dict:
+            players_bdd = _bdd_players_to_episodes(players_dict, final_order)
+
+    if not js_html and not players_bdd:
+        _dump_season_page_sans_mecanisme(html, page_url)
+    return html, js_html, players_bdd
 
 
 def parse_players_from_js(episodes_js: str) -> list[list[str]]:
@@ -1201,7 +1697,10 @@ def parse_players_from_js(episodes_js: str) -> list[list[str]]:
     players_dict = {}
     for name, content in matches:
         player_num = int(re.search(r"\d+", name).group())
-        urls = re.findall(r"'(https?://[^']+)'", content)
+        # V2.22 : double-quotes acceptées (script bdd du template oe-)
+        urls = [a or b for a, b in re.findall(
+            r"'(https?://[^']+)'|\"(https?://[^\"]+)\"", content
+        )]
         urls = [u.replace("vidmoly.to", "vidmoly.net") for u in urls]
         players_dict[player_num] = urls
     if not players_dict:
@@ -1319,15 +1818,25 @@ async def scrape_anime(
 
     synopsis = catalogue.get("synopsis", "")
     if not synopsis:
-        syn_match = re.search(r"Synopsis[\W\w]+?>(.+)<", page_html)
-        if syn_match:
-            synopsis = unescape(syn_match.group(1)).strip()
+        # V2.22 — tous templates, bouton "Voir plus" exclu (bug fool-night)
+        synopsis = _extract_fiche_synopsis(page_html)
 
     image_url = catalogue.get("image_url", "")
     if image_url:
         image_url = fix_image_url(image_url)
 
     seasons_raw = parse_seasons_from_page(page_html, url)
+
+    # V2.21 — auto-diag : fiche SANS saisons → dump HTML pour analyse
+    # (voir _dump_fiche_sans_saison ; limité à DIAG_MAX_DUMP par run).
+    if not seasons_raw:
+        panneau_calls = dict(Counter(
+            m for m in re.findall(r"(panneau\w*)\s*\(", page_html)))
+        _dump_fiche_sans_saison(page_html, url, {
+            "panneau_calls": panneau_calls,
+            "href_saison": len(re.findall(
+                r'href=["\'][^"\']*saison-\d', page_html, re.IGNORECASE)),
+        })
 
     seasons_out = []
     for season_idx, season_info in enumerate(seasons_raw, start=1):
@@ -1344,10 +1853,15 @@ async def scrape_anime(
         lang_results = await asyncio.gather(
             *(fetch_season_lang_page(client, season_url, lid) for lid in LANG_IDS_TO_FETCH)
         )
-        for lang_id, (html, js) in zip(LANG_IDS_TO_FETCH, lang_results):
-            if not html and not js:
+        for lang_id, (html, js, players_bdd) in zip(LANG_IDS_TO_FETCH, lang_results):
+            if not html and not js and not players_bdd:
                 continue
             players = parse_players_from_js(js) if js else []
+            # V2.22 — nouveau template oe- : fallback script bdd inline
+            if not players and players_bdd:
+                players = players_bdd
+                log.info("    [%s] %d ép. via script bdd (template oe-)",
+                         lang_id, len(players))
             if not players:
                 continue
             num_ep = len(players)
@@ -1698,13 +2212,17 @@ def _upsert_anime(c, anime: dict):
 def select_incremental(
     all_catalogues: list[dict], state: dict, args
 ) -> list[dict]:
-    """V2.20 — sélectionne le sous-ensemble de fiches à scraper ce run.
+    """V2.20/22 — sélectionne le sous-ensemble de fiches à scraper ce run.
 
     --mode full         : tout le catalogue (comportement historique)
     --mode incremental  : TOUTES les nouvelles fiches du catalogue (absentes
                           du state) + une ROTATION de fiches connues les plus
                           anciennes en last_scraped, de sorte que tout le
                           catalogue est re-vérifié tous les --rotation-days.
+                          V2.22 : les fiches connues à 0 SAISON passent en
+                          tête de la rotation (bug M6 : elles doivent être
+                          re-scrapées en priorité avec le parseur corrigé —
+                          548 fiches au state du 2026-12-25). Budget inchangé.
                           Budget total plafonné par --max-per-run.
     """
     if args.mode == "full":
@@ -1725,15 +2243,24 @@ def select_incremental(
     # catalogue (les fiches hors catalogue sont gardées au state telles quelles)
     old_urls = sorted(
         known.keys(), key=lambda u: known[u].get("last_scraped", 0))
-    rotation = [catalog_by_url[u] for u in old_urls
-                if u in catalog_by_url][:rotation_n]
+    in_catalog = [u for u in old_urls if u in catalog_by_url]
+    # V2.22 — priorité 0 saison : entrées sans data.seasons (ou vides) d'abord
+    zero_set = {
+        u for u, e in known.items()
+        if not ((e.get("data") or {}).get("seasons"))
+    }
+    ordered = ([u for u in in_catalog if u in zero_set]
+               + [u for u in in_catalog if u not in zero_set])
+    rotation = [catalog_by_url[u] for u in ordered][:rotation_n]
+    n_zero = sum(1 for u in ordered[:rotation_n] if u in zero_set)
 
     sel = fresh + rotation
     if args.max_animes:
         sel = sel[:args.max_animes]
     log.info("Mode incrémental : %d nouvelles fiches + %d en rotation "
+             "dont %d à 0 saison (priorisées) "
              "(budget %d, catalogue %d, re-scan complet tous les %d jours)",
-             len(fresh), len(rotation), budget, len(all_catalogues),
+             len(fresh), len(rotation), n_zero, budget, len(all_catalogues),
              args.rotation_days)
     return sel
 
@@ -1980,12 +2507,21 @@ async def run_scraper(args):
             "   Animes mis à jour : %d\n"
             "   Animes inchangés : %d\n"
             "   Fiches non conformes (state inchangé) : %d\n"
+            "   Fiches re-scrapées SANS saison : %d / %d\n"
             "   Total DB : %d animes, %d épisodes\n"
             "   Durée : %d s",
             client.req_count, args.mode, new_count, updated_count,
-            unchanged_count, stale_count, animes_total, episodes_total,
+            unchanged_count, stale_count,
+            sum(1 for a in animes_out if not a.get("seasons")),
+            len(animes_out),
+            animes_total, episodes_total,
             int(time.time()) - start_time,
         )
+        if _diag_dump_state["count"]:
+            log.warning(
+                "📋 %d fiche(s) sans saison dumpée(s) dans diagnostics/ — "
+                "commit du dossier demandé (cf. workflow) pour analyse.",
+                _diag_dump_state["count"])
         return True
     finally:
         client.close()
