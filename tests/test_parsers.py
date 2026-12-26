@@ -485,6 +485,13 @@ def _no_sleep():
 class TestLienResolveV223(unittest.TestCase):
     PAGE = "https://anime-sama.tv/catalogue/x/saison1/vostfr/"
 
+    def setUp(self):
+        # V2.24-F3 — isolation du cooldown GLOBAL lien.php : le fail-fast d'un
+        # test (blocked_until + lock lié à sa boucle) ne doit pas
+        # court-circuiter les tests suivants ni casser leur boucle asyncio.
+        scrap._lien_ctrl.update(
+            {"blocked_until": 0.0, "lock": None, "pages_bloquees": 0})
+
     def _run(self, client, refs, token="tok", session=None):
         with _no_sleep():
             return asyncio.run(scrap._resolve_lien_refs(

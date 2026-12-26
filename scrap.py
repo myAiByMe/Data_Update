@@ -1,6 +1,67 @@
 #!/usr/bin/env python3
 r"""Scraper Anime-Sama (anime-sama.tv) avec cloudscraper.
 
+V2.26 — Anti-fuite scans sur la route fragment.php (audit du 2026-12-26) :
+  La V2.25 posait categories=set() sur les cartes .as-carte[data-url] → le
+  filtre scans/webtoons (cats & {"Anime","Film"}) n'excluait RIEN en mode
+  fragment : ~774 fiches scans seraient entrées au catalogue → state → DB
+  (animes_full = tout le state, l'entrée 0 saison est écrite telle quelle).
+  FIXES :
+    - badges .as-badge du thème lus (« Anime »/« Film »/« Scans »/« Webtoon »/
+      « Autres », fork top_level.py) → categories rempli, filtre commun
+      rétabli (compteur scans_filtered inclus) ;
+    - sans badge : heuristique slug (-scan…, /scans/, webtoon) → « Scans »,
+      sinon « Anime » (convention du fork) ;
+    - +4 tests (badges, slug, défaut Anime, --include-webtoons).
+
+V2.24 — Run qui FINIT toujours + speed-up ×3 (CI du 2026-12-25, run #205) :
+  OBSERVATIONS CI (run 205, annulé au cap 6 h à 90 %, 1 632 ép. perdus) :
+    1. Budget de rotation (264 fiches × 91 s) ≈ 6 h 40 > cap job 360 min →
+       le run ne finit JAMAIS → rien n'est pushé → le pool 0 saison ne se
+       vide pas → mêmes 264 fiches le lendemain (deadlock).
+    2. 263 fiches « 0 saison » en tête de rotation CHAQUE jour, dont la
+       majorité des échecs sont des films/manga sans saisons légitimes
+       (Goodbye Eri, Gunnm, Ichi the Witch...) → re-scrapés tous les jours
+       pour rien, et la rotation des fiches saines n'a plus aucun créneau.
+    3. lien.php : 93 429, 131 refs abandonnées ; après « endpoint bloqué »
+       la page SUIVANTE re-429 instantanément (pas de cooldown global) et
+       2 langues résolvent en parallèle (double flux = 429 en rafale).
+    4. LANG_IDS_TO_FETCH = 11 langues testées par SEASON via gather, alors
+       que le template oe- (majoritaire) met la langue DANS l'URL de saison
+       (« saison1/vostfr ») → 10 GET sur 11 = 404 inutiles. Miraculous :
+       8 saisons × 11 GET au lieu de 8 → 15 min pour une fiche.
+  FIXES :
+    - DEADLINE (V2.24-F1) : --deadline-minutes (env SAMA_DEADLINE_MINUTES,
+      défaut 280) — la boucle s'arrête PROPREMENT avant la fin du budget
+      temps (marge = max(90 s, 1,3 × temps moyen/fiche)) → la DB est
+      écrite depuis le state complet et le push a TOUJOURS lieu. Un run
+      ne peut plus être tué par le cap : on pousse un sur-ensemble du
+      state précédent, la rotation reprend au prochain run.
+    - QUARANTAINE (V2.24-F2) : compteur zero_fail par fiche (state) ;
+      dès SAMA_ZERO_STRIKES échecs consécutifs sans saison (défaut 3),
+      la fiche passe en fin de rotation pendant SAMA_QUARANTINE_DAYS
+      (défaut 14 j) → films/manga sortent du pool quotidien, les fiches
+      saines reçoivent enfin des créneaux. Guérison → compteur remis à 0.
+    - lien.php COOLDOWN GLOBAL (V2.24-F3) : après un fail-fast, plus AUCUNE
+      résolution pendant SAMA_LIEN_COOLDOWN (défaut 90 s) au lieu d'enchaîner
+      la page suivante qui re-429 ; résolutions SÉRIALISÉES (lock asyncio)
+      pour ne plus marteler l'API avec 2 flux parallèles.
+    - SKIP LANGUES (V2.24-F4) : si l'URL de saison se termine déjà par une
+      langue (template oe-), on ne fetch QUE cette URL (1 GET au lieu de
+      11) ; les saisons sans langue dans l'URL (template historique) gardent
+      la sonde des 11 langues.
+
+V2.25 — Route AJAX du catalogue /catalogue/fragment.php (JSON léger) :
+  Découverte 2026-12 (backend d'un fork actif en prod + JS front du thème) :
+  le front pagine le catalogue en JSON — GET fragment.php?page=N renvoie
+  {"liste": "<html cartes>", "total": <int>, "pagination": ...} (~48 fiches/
+  page) et fragment.php?page=1&search=X est la recherche SQL native du site.
+  ~39 requêtes JSON au lieu de 56 pages HTML complètes, parsing de grille
+  (cartes avec data-nom/data-url/data-img, sinon délégation aux parseurs
+  historiques). CONTRAT : tout écart (route absente, format inattendu,
+  page illisible) → None → fallback pagination HTML legacy INTACT. La route
+  peut disparaître à tout redesign sans casser le run.
+
 V2.23 — Résolution lien:<id> durcie (1er run réel V2.22, CI du 2026-12-25) :
   OBSERVATION CI : fiche « Tensai Ouji no Akaji » (template oe-) → /api/lien.php
     échoue systématiquement (« Échec définitif après 3 retries ») SANS statut
@@ -212,6 +273,17 @@ log = logging.getLogger("scrap")
 REQUEST_DELAY = float(os.environ.get("SAMA_DELAY", "0.8"))
 CF_BAN_COOLDOWN = int(os.environ.get("SAMA_COOLDOWN", "60"))
 PROXY_URL = os.environ.get("PROXY_URL", "").strip()
+
+# V2.24-F1 — deadline du run : la boucle de scraping s'arrête PROPREMENT
+# avant la fin du budget temps job (GH Actions cap 360 min par défaut) pour
+# que l'écriture DB + le push aient TOUJOURS lieu. 0 = pas de deadline.
+DEADLINE_MINUTES = int(os.environ.get("SAMA_DEADLINE_MINUTES", "280"))
+# V2.24-F2 — quarantaine des fiches 0 saison récidivistes :
+#   SAMA_ZERO_STRIKES    échecs consécutifs (re-scrape sans saison) avant
+#                        quarantaine (films/manga sans saisons légitimes)
+#   SAMA_QUARANTINE_DAYS durée de mise au placard (re-test quand même)
+ZERO_STRIKES = int(os.environ.get("SAMA_ZERO_STRIKES", "3"))
+QUARANTINE_DAYS = int(os.environ.get("SAMA_QUARANTINE_DAYS", "14"))
 
 # V2.17 — marqueurs CF recherchés dans les PETITES pages (< 8 Ko) servies
 # avec status 200 (les vraies pages anime-sama font 40-600 Ko ; les pages
@@ -1181,11 +1253,177 @@ def _parse_catalogue_generic(html: str, site_url: str) -> list[dict]:
     return out
 
 
+# =====================================================================
+# V2.25 — Route AJAX du catalogue : /catalogue/fragment.php
+# =====================================================================
+_FRAG_PER_PAGE = 48   # observé sur le site (fork : (total + 47) // 48)
+_FRAG_MAX_PAGES = 400  # garde-fou anti-boucle (~1 850 fiches → 39 pages)
+# V2.26 — valeurs de type portées par les badges .as-badge (fork : Type =
+# Literal["Anime", "Film", "Scans", "Webtoon", "Autres"]) ; les autres textes
+# de badge (langues VF/VOSTFR…) sont ignorés pour ne pas corrompre le type.
+_FRAG_TYPE_BADGES = {"anime", "film", "scans", "scan", "webtoon", "autres", "manga"}
+
+
+def _parse_fragment_cards(liste_html: str, site_url: str) -> list[dict]:
+    """Parse la grille HTML « liste » renvoyée par fragment.php.
+
+    Les cartes du fragment peuvent porter leurs données en attributs
+    (data-nom/data-url/data-img, markup compact .as-carte) OU reprendre
+    le markup des pages catalogue historiques : on tente les attributs
+    puis on délègue à parse_catalogue_page (cascade 2024 → 2025 → générique).
+    """
+    soup = BeautifulSoup(liste_html, "lxml")
+    results: list[dict] = []
+    for card in soup.select(".as-carte[data-url]"):
+        link = (card.get("data-url") or "").strip()
+        if not link:
+            continue
+        url = urljoin(site_url, link)
+        if not url.endswith("/"):
+            url += "/"
+        name = unescape((card.get("data-nom") or card.get_text(strip=True) or "").strip())
+        image_url = urljoin(site_url, (card.get("data-img") or "").strip())
+        # V2.26 — TYPES DE CARTE (anti-fuite scans) : le thème porte le type
+        # dans des badges .as-badge (« Anime », « Film », « Scans »,
+        # « Webtoon », « Autres » — fork top_level.py : badges → types, défaut
+        # « Anime » si aucun badge). V2.25 ignorait ces badges et posait
+        # categories=set() → le filtre scans/webtoons de
+        # _fetch_catalogue_fragment (cats & {"Anime","Film"}) n'excluait
+        # RIEN : ~774 fiches scans seraient entrées au state puis en DB
+        # (l'entrée 0 saison est écrite telle quelle dans la DB).
+        # Fix : badges lus ; sans badge, heuristique sur le slug d'URL
+        # (-scan…, /scans/, webtoon) → « Scans » ; sinon « Anime » (fork).
+        cats: set[str] = set()
+        for el in card.find_all(class_=True):
+            cls = el.get("class") or []
+            if any(c.startswith("as-badge") for c in cls):
+                t = (el.get_text(strip=True) or "").strip()
+                if t.lower() in _FRAG_TYPE_BADGES:
+                    cats.add(t.lower())
+        if not cats:
+            if re.search(r"-scan(?:/|$)|/scans?/|webtoon", url.lower()):
+                cats = {"scans"}      # sera filtré par la règle commune
+            else:
+                cats = {"anime"}      # convention du fork (badge absent)
+        results.append({
+            "url": url,
+            "image_url": image_url,
+            "name": name,
+            "alternative_names": [],
+            "genres": [],
+            "categories": {c.title() for c in cats},
+            "languages": set(),
+            "synopsis": "",
+        })
+    if results:
+        return results
+    return parse_catalogue_page(liste_html, site_url)
+
+
+async def _fragment_page(
+    client: ScraperClient, site_url: str, page: int,
+) -> dict | None:
+    """1 requête fragment.php → {"liste": ..., "total": ...}.
+
+    None si la route n'existe plus (redirect home = HTML), renvoie du
+    non-JSON (challenge CF), ou une liste vide : c'est le signal de
+    bascule vers la pagination HTML legacy.
+    """
+    raw = await client.get(
+        f"{site_url}catalogue/fragment.php?page={page}",
+        referer=f"{site_url}catalogue/",
+        extra_headers={
+            "Accept": "application/json, text/plain, */*",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+    )
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    liste = data.get("liste")
+    if not isinstance(liste, str) or not liste.strip():
+        return None
+    return {"liste": liste, "total": data.get("total")}
+
+
+async def _fetch_catalogue_fragment(
+    client: ScraperClient, site_url: str, max_animes: int | None,
+    include_webtoons: bool,
+) -> list[dict] | None:
+    """Catalogue complet via la route AJAX fragment.php.
+
+    CONTRAT STRICT : retourne None dès qu'un élément ne colle pas
+    (total invalide, page illisible, 0 carte) → l'appelant bascule sur la
+    pagination HTML legacy sans perte, plutôt que de livrer un catalogue
+    tronqué.
+    """
+    first = await _fragment_page(client, site_url, 1)
+    if not first:
+        return None
+    try:
+        total = int(first["total"])
+    except (TypeError, ValueError):
+        log.warning("V2.25 fragment.php : total absent/non numérique — fallback HTML")
+        return None
+    if total <= 0:
+        return None
+    max_pages = min((total + _FRAG_PER_PAGE - 1) // _FRAG_PER_PAGE, _FRAG_MAX_PAGES)
+    log.info("V2.25 fragment.php : total=%d → %d pages JSON", total, max_pages)
+
+    all_catalogues: list[dict] = []
+    seen_urls: set[str] = set()
+    scans_filtered = 0
+    for page in range(1, max_pages + 1):
+        if max_animes and len(all_catalogues) >= max_animes:
+            break
+        frag = first if page == 1 else await _fragment_page(client, site_url, page)
+        if not frag:
+            log.warning("V2.25 fragment.php : page %d illisible — fallback HTML", page)
+            return None
+        page_entries = _parse_fragment_cards(frag["liste"], site_url)
+        if not page_entries:
+            log.warning("V2.25 fragment.php : page %d sans carte — fallback HTML", page)
+            return None
+        for cat in page_entries:
+            if cat["url"] in seen_urls:
+                continue
+            seen_urls.add(cat["url"])
+            cats = cat.get("categories", set())
+            # Mêmes règles que la boucle legacy (V2.16/V2.20) : cats vide =
+            # inconnues → on garde ; filtre webtoons/scans sauf --include-webtoons.
+            if not include_webtoons and cats and not (cats & {"Anime", "Film"}):
+                scans_filtered += 1
+                continue
+            all_catalogues.append(cat)
+        if page % 10 == 0:
+            log.info("V2.25 fragment : %d/%d pages (%d fiches)", page, max_pages, len(all_catalogues))
+
+    if not all_catalogues:
+        return None
+    log.info("V2.25 fragment.php : %d fiches (%d scans filtrés)", len(all_catalogues), scans_filtered)
+    if max_animes:
+        all_catalogues = all_catalogues[:max_animes]
+    return all_catalogues
+
+
 async def fetch_all_catalogues(
     client: ScraperClient, site_url: str, max_animes: int | None = None,
     include_webtoons: bool = False,
 ) -> list[dict]:
     log.info("Récupération du catalogue complet depuis %scatalogue/ ...", site_url)
+    # V2.25 — route AJAX JSON d'abord (~40 requêtes légères au lieu de 56
+    # pages HTML complètes) ; tout écart → pagination legacy ci-dessous,
+    # inchangée. Le catalogue livré ne peut être ni tronqué ni vide.
+    fragment_entries = await _fetch_catalogue_fragment(
+        client, site_url, max_animes, include_webtoons)
+    if fragment_entries is not None:
+        return fragment_entries
+    log.info("V2.25 : fragment.php indisponible — pagination HTML legacy")
     all_catalogues: list[dict] = []
     seen_urls: set[str] = set()
     page = 1
@@ -1262,6 +1500,11 @@ async def fetch_all_catalogues(
 
 
 LANG_IDS_TO_FETCH = ["vostfr", "vf", "vf1", "vf2", "va", "vcn", "vj", "vkr", "vqc", "vo", "var"]
+# V2.24-F4 — langues sondees SYSTEMATIQUEMENT pour chaque saison. Les 7 autres
+# (vf1/vf2/vcn/vj/vkr/vo/var) ne sont sondees que si detectees sur la fiche
+# (voir _LANG_TOKEN_RE) ou porte par un panneau — 11 sondes/saison dont 7-9
+# 404 coutaient ~10 s par saison au run 205 (Miraculous : 88 GET au lieu de 8).
+_CORE_PROBE_LANGS = {"vostfr", "vf", "vqc", "va"}
 LANG_ID_TO_NAME = {
     "vostfr": "VOSTFR", "vf": "VF", "vf1": "VF", "vf2": "VF",
     "va": "VASTFR", "vcn": "VCN", "vj": "VJSTFR", "vkr": "VKR",
@@ -1276,6 +1519,16 @@ async def fetch_anime_page(client: ScraperClient, url: str) -> tuple[str, str]:
 
 # ── V2.21/22 — regex partagées du parseur de saisons multi-couches ──
 _SEASON_URL_SUFFIX_RE = re.compile(r"/?(?:vostfr|vf\d*|va|vcn|vj|vkr|vqc|vo|var)/?$")
+# V2.24-F4 — version CAPTURANTE du suffixe langue : pour connaitre la langue
+# portee par un panneau AVANT le strip (ex. "saison1/vostfr" → "vostfr").
+_SEASON_URL_HAS_LANG = re.compile(
+    r"(vostfr|vf\d*|va|vcn|vj|vkr|vqc|vo|var)/?$", re.IGNORECASE)
+# V2.24-F4 — langues DETECTABLES sur une fiche (précedées de /, - ou " et
+# suivies de /, " ou )) : "saison1/vostfr", "film-vostfr", "scan/vf".
+# Sert à sonder les langues exotiques réellement présentes sur la fiche
+# (vkr/vcn/...) au lieu de les tester toutes (404 quasi certains).
+_LANG_TOKEN_RE = re.compile(
+    r'[/\-"](vostfr|vf\d*|va|vcn|vj|vkr|vqc|vo|var)[/"]', re.IGNORECASE)
 _PANNEAU_RE = re.compile(
     r"(panneau\w*)\s*\(\s*([\"'])(.*?)\2\s*,\s*([\"'])(.*?)\4\s*\)"
 )
@@ -1294,6 +1547,14 @@ _LIEN_RESOLVE_MAX = 200      # borne anti-emballement par page de saison
 _LIEN_RETRIES = 3            # V2.23 : 3 tentatives HTTP RÉELLES par ref (plus de ×3 interne)
 _LIEN_RESOLVE_SLEEP = 1.2    # pacing humain entre 2 appels API (s)
 _LIEN_FAIL_FAST = 3          # V2.23 — N échecs consécutifs = endpoint bloqué, abandon de la page
+# V2.24-F3 — après un fail-fast (« endpoint bloqué »), plus AUCUNE résolution
+# pendant ce cooldown GLOBAL : enchaîner la page suivante ne fait que re-429
+# instantanément (run 205 : 3 blocages consécutifs sur Rick et Morty en 2 min).
+_LIEN_BLOCK_COOLDOWN = float(os.environ.get("SAMA_LIEN_COOLDOWN", "90"))
+# Contrôle global des résolutions lien:<id> (partagé entre les langues d'une
+# saison fetchées en parallèle via gather) : lock de sérialisation + blocage
+# temporaire global. Lock créé dans run_scraper (boucle asyncio courante).
+_lien_ctrl = {"blocked_until": 0.0, "lock": None, "pages_bloquees": 0}
 _LIEN_XHR_HEADERS = {        # V2.23 — mimique XHR navigateur (le fork passe avec Referer seul ;
     "X-Requested-With": "XMLHttpRequest",   # on ajoute le socle jQuery/fetch au cas où le site
     "Accept": "application/json, text/javascript, */*; q=0.01",  # filtre les non-XHR)
@@ -1412,7 +1673,13 @@ def parse_seasons_from_page(html: str, base_url: str) -> list[dict]:
     seen_links: set[str] = set()
 
     def add_season(nom: str, lien: str) -> None:
-        lien_clean = _SEASON_URL_SUFFIX_RE.sub("", (lien or "").strip())
+        lien_raw = (lien or "").strip()
+        # V2.24-F4 — langue du panneau capturée AVANT le strip (« saison1/
+        # vostfr » → lang="vostfr") : première sonde garantie utile même si
+        # la détection fiche entière passe à côté.
+        m_lang = _SEASON_URL_HAS_LANG.search(lien_raw)
+        lang = m_lang.group(1).lower() if m_lang else None
+        lien_clean = _SEASON_URL_SUFFIX_RE.sub("", lien_raw)
         if not lien_clean:
             return
         # V2.21 : href absolu (même fiche, formes absolues du design) → pris
@@ -1434,7 +1701,7 @@ def parse_seasons_from_page(html: str, base_url: str) -> list[dict]:
         if season_url in seen_links:
             return
         seen_links.add(season_url)
-        seasons.append({"name": nom.strip(), "url": season_url})
+        seasons.append({"name": nom.strip(), "url": season_url, "lang": lang})
 
     def each_panneau_call():
         for script in soup.find_all("script"):
@@ -1647,6 +1914,40 @@ async def _resolve_lien_refs(
     client: ScraperClient, page_url: str, refs: set[str], token: str,
     session=None,
 ) -> tuple[dict[str, str], bool]:
+    """V2.24-F3 — wrapper : cooldown global + sérialisation inter-langues.
+
+    Les langues d'une même saison sont fetchées en parallèle (gather) :
+    sans lock, 2+ flux martèlent /api/lien.php simultanément → 429 en rafale
+    (run 205 : paires 262146/262148 en échec alterné). Le lock sérialise ;
+    après un fail-fast, TOUTE résolution est suspendue pendant
+    _LIEN_BLOCK_COOLDOWN (les refs en attente sont abandonnées vite, pas
+    martelées)."""
+    if not refs or not token:
+        return {}, False
+    now = time.time()
+    if now < _lien_ctrl["blocked_until"]:
+        log.info("  lien.php : cooldown global (%d s restantes) — %d ref(s) "
+                 "de cette page ignorée(s)",
+                 int(_lien_ctrl["blocked_until"] - now), len(refs))
+        return {}, False
+    lock = _lien_ctrl.get("lock")
+    if lock is None:
+        # sécurité (tests / usage hors run_scraper) : lock à la volée
+        _lien_ctrl["lock"] = lock = asyncio.Lock()
+    async with lock:
+        now = time.time()
+        if now < _lien_ctrl["blocked_until"]:
+            log.info("  lien.php : cooldown déclenché pendant l'attente du "
+                     "lock — %d ref(s) ignorée(s)", len(refs))
+            return {}, False
+        return await _resolve_lien_refs_locked(
+            client, page_url, refs, token, session)
+
+
+async def _resolve_lien_refs_locked(
+    client: ScraperClient, page_url: str, refs: set[str], token: str,
+    session=None,
+) -> tuple[dict[str, str], bool]:
     """V2.23 — résout les références lien:<id> via /api/lien.php (borné).
 
     GET /api/lien.php?j=<epsJeton>&l=<id>, Referer = page de saison (exigé),
@@ -1684,6 +1985,10 @@ async def _resolve_lien_refs(
                 "cette page, %d ref(s) restante(s) abandonnée(s)",
                 consecutifs, len(refs) - len(resolved),
             )
+            # V2.24-F3 — blocage GLOBAL : les pages suivantes attendent le
+            # cooldown au lieu de re-429 instantanément
+            _lien_ctrl["pages_bloquees"] += 1
+            _lien_ctrl["blocked_until"] = time.time() + _LIEN_BLOCK_COOLDOWN
             break
         budget -= 1
         url = f"{api_url}?j={token}&l={ref}"
@@ -1981,6 +2286,11 @@ async def scrape_anime(
         })
 
     seasons_out = []
+    # V2.24-F4 — langues détectées UNE fois par fiche : tout token langue
+    # collé dans une URL de la fiche (« saison1/vostfr », « scan/vf »,
+    # « film-vqc ») devient une sonde garantie pour toutes les saisons.
+    langs_on_fiche = {m.group(1).lower()
+                      for m in _LANG_TOKEN_RE.finditer(page_html or "")}
     for season_idx, season_info in enumerate(seasons_raw, start=1):
         season_name = season_info["name"]
         season_url = season_info["url"]
@@ -1992,10 +2302,21 @@ async def scrape_anime(
         lang_episodes: dict[str, list[list[str]]] = {}
         lang_names: dict[str, list[str]] = {}
 
+        # V2.24-F4 — sondes réduites : les 4 langues observées en CI
+        # (vostfr/vf/vqc/va — vf existe souvent sans être listée : 12 panneaux
+        # vostfr chez rick-et-morty, vf trouvé par sonde) + toute langue
+        # détectée sur la fiche + la langue du panneau lui-même. Les saisons
+        # sans aucune info de langue gardent le comportement historique (11).
+        panel_lang = season_info.get("lang")
+        lang_ids_probe = [lid for lid in LANG_IDS_TO_FETCH
+                          if lid in _CORE_PROBE_LANGS
+                          or lid in langs_on_fiche
+                          or lid == panel_lang]
         lang_results = await asyncio.gather(
-            *(fetch_season_lang_page(client, season_url, lid) for lid in LANG_IDS_TO_FETCH)
+            *(fetch_season_lang_page(client, season_url, lid)
+              for lid in lang_ids_probe)
         )
-        for lang_id, (html, js, players_bdd) in zip(LANG_IDS_TO_FETCH, lang_results):
+        for lang_id, (html, js, players_bdd) in zip(lang_ids_probe, lang_results):
             if not html and not js and not players_bdd:
                 continue
             players = parse_players_from_js(js) if js else []
@@ -2365,6 +2686,10 @@ def select_incremental(
                           tête de la rotation (bug M6 : elles doivent être
                           re-scrapées en priorité avec le parseur corrigé —
                           548 fiches au state du 2026-12-25). Budget inchangé.
+                          V2.24 : les 0 saison récidivistes (≥ --zero strikes)
+                          sont mis en QUARANTAINE en fin de rotation pendant
+                          QUARANTINE_DAYS — sinon les films/manga sans saisons
+                          accaparent 100 % du budget quotidien (run 205).
                           Budget total plafonné par --max-per-run.
     """
     if args.mode == "full":
@@ -2391,18 +2716,38 @@ def select_incremental(
         u for u, e in known.items()
         if not ((e.get("data") or {}).get("seasons"))
     }
-    ordered = ([u for u in in_catalog if u in zero_set]
-               + [u for u in in_catalog if u not in zero_set])
+    # V2.24-F2 — QUARANTAINE : une fiche 0 saison qui échoue (encore) à
+    # ZERO_STRIKES re-scrapes consécutifs sort de la priorité quotidienne
+    # pendant QUARANTINE_DAYS (films/manga sans saisons légitimes : ils
+    # échoueraient tous les jours pour rien — run 205 : 263 fiches 0 saison
+    # accaparaient 100 % du budget, la rotation saine n'avait plus de
+    # créneau). Elle redevient prioritaire dès la fin du délai ou à la
+    # première guérison (zero_fail remis à 0).
+    now_ts = int(time.time())
+    quarantined: set[str] = set()
+    for u in zero_set:
+        e = known.get(u) or {}
+        if (e.get("zero_fail", 0) >= ZERO_STRIKES
+                and now_ts - e.get("last_scraped", 0)
+                < QUARANTINE_DAYS * 86400):
+            quarantined.add(u)
+    zero_active = zero_set - quarantined
+    ordered = ([u for u in in_catalog if u in zero_active]
+               + [u for u in in_catalog if u not in zero_set]
+               + [u for u in in_catalog if u in quarantined])
     rotation = [catalog_by_url[u] for u in ordered][:rotation_n]
     n_zero = sum(1 for u in ordered[:rotation_n] if u in zero_set)
+    n_quar = sum(1 for u in ordered[:rotation_n] if u in quarantined)
 
     sel = fresh + rotation
     if args.max_animes:
         sel = sel[:args.max_animes]
     log.info("Mode incrémental : %d nouvelles fiches + %d en rotation "
-             "dont %d à 0 saison (priorisées) "
+             "dont %d à 0 saison (priorisées), %d en quarantaine "
+             "(≥ %d échecs, re-test dans ≤ %d j) "
              "(budget %d, catalogue %d, re-scan complet tous les %d jours)",
-             len(fresh), len(rotation), n_zero, budget, len(all_catalogues),
+             len(fresh), len(rotation), n_zero - n_quar, n_quar,
+             ZERO_STRIKES, QUARANTINE_DAYS, budget, len(all_catalogues),
              args.rotation_days)
     return sel
 
@@ -2473,6 +2818,10 @@ async def run_scraper(args):
         return True
 
     client = ScraperClient()
+    # V2.24-F3 — lock lien.php créé dans la boucle asyncio du run (les Lock
+    # asyncio se lient à leur boucle au 1er usage : ne pas réutiliser un lock
+    # d'un run/test précédent)
+    _lien_ctrl["lock"] = asyncio.Lock()
 
     try:
         site_url = await find_site_url(client)
@@ -2496,6 +2845,16 @@ async def run_scraper(args):
         stale_count = 0
         start_time = int(time.time())
 
+        # V2.24-F1 — DEADLINE PROPRE : le run 205 a été tué par le cap job
+        # GH Actions (360 min) à 90 % → 1 632 ép. scrapés puis perdus, rien
+        # pushé, deadlock le lendemain. On s'arrête AVANT la fin du budget
+        # temps : la DB est écrite depuis le state complet et le push part.
+        deadline_minutes = (args.deadline_minutes if args.deadline_minutes
+                            is not None else DEADLINE_MINUTES)
+        deadline_ts = (start_time + deadline_minutes * 60
+                       if deadline_minutes and deadline_minutes > 0 else 0)
+        deadline_hit = False
+
         pbar = tqdm(
             catalogues_to_scrape,
             desc="Scraping",
@@ -2504,6 +2863,21 @@ async def run_scraper(args):
             bar_format="{desc} {percentage:3.0f}% |{bar}| {n_fmt}/{total_fmt} [{rate_fmt}] ETA {remaining} | {postfix}",
         )
         for idx, cat in enumerate(pbar, start=1):
+            # V2.24-F1 — ne pas démarrer une fiche qui ne rentrerait pas dans
+            # le budget temps restant (marge = max(90 s, 1,3 × moyenne/fiche)
+            # pour couvrir une fiche moyenne + l'écriture DB/push ensuite)
+            if deadline_ts:
+                restant = deadline_ts - time.time()
+                avg = (time.time() - start_time) / max(1, idx - 1)
+                if restant <= 0 or restant < max(90.0, avg * 1.3):
+                    deadline_hit = True
+                    log.warning(
+                        "⏰ Deadline %d min atteinte (marge restante %.0f s) "
+                        "après %d/%d fiches — arrêt PROPRE : DB/push sur le "
+                        "partiel, le reste repart au prochain run",
+                        deadline_minutes, restant, idx - 1,
+                        len(catalogues_to_scrape))
+                    break
             url = cat["url"]
             anime_id = stable_anime_id(url)
 
@@ -2574,10 +2948,20 @@ async def run_scraper(args):
             else:
                 new_count += 1
 
+            # V2.24-F2 — compteur de récidive « 0 saison » : guérison → 0 ;
+            # encore un échec → +1 ; à ZERO_STRIKES → quarantaine (F2)
+            new_zero_fail = (0 if anime_data.get("seasons")
+                             else old_entry.get("zero_fail", 0) + 1)
+            if new_zero_fail == ZERO_STRIKES:
+                log.warning("  ☠ %s : %dᵉ échec consécutif sans saison → "
+                            "quarantaine %d j (films/manga sans épisodes ?)",
+                            cat["name"], new_zero_fail, QUARANTINE_DAYS)
+
             state["animes_scraped"][url] = {
                 "anime_id": anime_id,
                 "name": cat["name"],
                 "last_scraped": int(time.time()),
+                "zero_fail": new_zero_fail,
                 "data": anime_data,
             }
             animes_out.append(anime_data)
@@ -2628,6 +3012,7 @@ async def run_scraper(args):
             "updated": updated_count,
             "unchanged": unchanged_count,
             "stale": stale_count,
+            "deadline_hit": deadline_hit,   # V2.24-F1
             "req_count": client.req_count,
             "duration_s": int(time.time()) - start_time,
         })
@@ -2684,6 +3069,10 @@ def main():
                              "tous les N jours (défaut 7)")
     parser.add_argument("--max-per-run", type=int, default=None,
                         help="Incremental : budget max de fiches par run")
+    parser.add_argument("--deadline-minutes", type=int, default=None,
+                        help="V2.24 : arrêt PROPRE avant ce budget temps (min) "
+                             "pour garantir l'écriture DB + push. Défaut : env "
+                             "SAMA_DEADLINE_MINUTES, sinon 280. 0 = illimité")
     parser.add_argument("--include-webtoons", action="store_true",
                         help="Garder les fiches Webtoon/Scans (filtrées par défaut)")
 
