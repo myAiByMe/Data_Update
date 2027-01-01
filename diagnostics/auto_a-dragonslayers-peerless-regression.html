@@ -41,7 +41,7 @@
 <link rel="preload" href="/fonts/outfit-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tailwind.css?v=1792337070">
 <link rel="stylesheet" href="/css/defaut.css?v=1794182838">
-<link rel="stylesheet" href="/css/carte.css?v=1795521655">
+<link rel="stylesheet" href="/css/carte.css?v=1798719924">
 <!-- Fond d'écran choisi dans le footer (appliqué avant l'affichage pour éviter un flash) -->
 <script>try{var fondSite=localStorage.getItem('fondSite');if(fondSite)document.documentElement.setAttribute('data-fond',fondSite);}catch(e){}</script>
 <!-- jQuery & JS -->
@@ -103,7 +103,7 @@
     }
 
     // 03/12/2026 : Onclicka COUPÉ à la demande (pop-ups signalés). Pour le remettre : false.
-    var ONCLICKA_COUPE = false;   // 21/12/2026 : Onclicka remis à la demande de l'utilisateur
+    var ONCLICKA_COUPE = true;   // 31/12/2026 : recoupé à la demande (pop-ups signalés) ; remis du 21/12 au 31/12
 
     function lancer() {
         var zones = document.querySelectorAll('[data-adcash-zone]:not([data-adcash-lance]),[data-onclicka-zone]:not([data-adcash-lance])');
@@ -737,7 +737,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 	
 </div>
 
-	<script>window.__CF$cv$params={r:'a729117418c7cb92',t:'MTc5ODcxNzg0Mg==',u:'01a2cbf025de72f8916db809378fccc2',ut:'Ckx5NTQmPuQvkbr0Zbn3UtWZix2BYTf6hrz87wmXybwVJEWoYdvk5mMB3_tdStnjT0oI2n8hCuKHx6BhqQ_pUkkzpfjtbYJg0rSbtJ_diPILMmGFeezgPOOOnSvBNpz9jJbAecXb0S2fD4h0Yhux6X38ICfp2jH1SPVdPbl4B7Fb6o1MCspk3uIl2tiRnRJPCg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a729117418c7cb92',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+	<script>window.__CF$cv$params={r:'a73160d148233922',t:'MTc5ODgwNDk3OQ==',u:'01a2d121bfa971baa6091215c9a30ff0',ut:'CvQqlE7Ox4uCorjzPQX6Bx3YbEN6bngp7PAeDDynd9oyQQSSuzqut2Fu1HK4geAy8wqyN6JNrqYU1oLlDBj6o3RqvE-iPQ9gwJ5RzpA8SKywyeiUivDeZ9XnegA8RiD0AtIQoBn_oWwnE-OPUNxVoc83zQY-lz4y7VO4xfdYWRb1GqZRBL2XQHCqx5SzaUaw0A',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a73160d148233922',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 
 	<footer>
 		<footer class="asn-footer" role="contentinfo" aria-label="Pied de page site">
@@ -794,7 +794,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="brand-inline" style="align-items:center;">
     <img class="logo-mobile" loading="lazy" src="/img/opti/logo.webp" alt="Logo Anime-Sama mini">
     <div>
-      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2026 Anime-Sama</span>
+      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2027 Anime-Sama</span>
       <div class="reserved" style="color:#6f8899;">Tous droits réservés</div>
     </div>
   </div>

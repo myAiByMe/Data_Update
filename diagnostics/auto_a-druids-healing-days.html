@@ -41,7 +41,7 @@
 <link rel="preload" href="/fonts/outfit-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tailwind.css?v=1792337070">
 <link rel="stylesheet" href="/css/defaut.css?v=1794182838">
-<link rel="stylesheet" href="/css/carte.css?v=1795521655">
+<link rel="stylesheet" href="/css/carte.css?v=1798719924">
 <!-- Fond d'écran choisi dans le footer (appliqué avant l'affichage pour éviter un flash) -->
 <script>try{var fondSite=localStorage.getItem('fondSite');if(fondSite)document.documentElement.setAttribute('data-fond',fondSite);}catch(e){}</script>
 <!-- jQuery & JS -->
@@ -103,7 +103,7 @@
     }
 
     // 03/12/2026 : Onclicka COUPÉ à la demande (pop-ups signalés). Pour le remettre : false.
-    var ONCLICKA_COUPE = false;   // 21/12/2026 : Onclicka remis à la demande de l'utilisateur
+    var ONCLICKA_COUPE = true;   // 31/12/2026 : recoupé à la demande (pop-ups signalés) ; remis du 21/12 au 31/12
 
     function lancer() {
         var zones = document.querySelectorAll('[data-adcash-zone]:not([data-adcash-lance]),[data-onclicka-zone]:not([data-adcash-lance])');
@@ -494,12 +494,12 @@ function panneauScan(nom, url) { oePanneau(nom, url, true); }
             <p class="oe-planning-titre"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>Au planning</p>
             <ul>
                                 <li><a href="/catalogue/a-druids-healing-days/scan/vf/">
-                    <span class="oe-planning-jour">Vendredi</span>
+                    <span class="oe-planning-jour oe-auj">Vendredi</span>
                     <span class="oe-planning-quoi">
                         <b>Scans</b>
                         <span class="oe-planning-langue"><img src="https://cdn.jsdelivr.net/gh/Anime-Sama/IMG@img/autres/flag_fr.png" alt="" loading="lazy">VF</span>                                            </span>
                     <span class="oe-planning-quand">
-                        Demain                    </span>
+                        Aujourd’hui                    </span>
                 </a></li>
                             </ul>
         </div>
@@ -754,7 +754,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 	
 </div>
 
-	<script>window.__CF$cv$params={r:'a729117a2917e7fb',t:'MTc5ODcxNzg0Mw==',u:'01a2cbf029b370c1ab718bbba6c92649',ut:'CijnlKteylX9e5MVep5AXnE3_IndfrXwqu7R2ROQGjv7r1f1qcBQpbEvbJYGQuJBg3RBpr4a2L4YKUjNGVi7UDig306up5aqmcYNLQwIypuE5j2RBNcbige1qB6IjZUU5D4TUE6ZmhQ5lGZ4b5oWABVUBMYOEzGLt3TKi-cyqyKmnvBkPlQtNWEeMwe3OeuJ1g',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a729117a2917e7fb',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+	<script>window.__CF$cv$params={r:'a73160d91b8a4c80',t:'MTc5ODgwNDk4MA==',u:'01a2d121c4a07299ae6c68a1c01fc343',ut:'CkIS_fH06sKuxAbF4xC4I9NOwkCO6hHmqnNm86jdR2vAOUa_MHZiBxih22nwARXikqHpkPn6Uss1FXG_re3AERWbFLE-AGIKoiJ7ebhx7kLSvyM4Ca8yTlaP1c0M90oSsRAvCQV_dIofreWKhF8uBcZp7me8anMtLQRO7f7whV4wJRhuJkIZ1IfhbW6ozl8uAw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a73160d91b8a4c80',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 
 	<footer>
 		<footer class="asn-footer" role="contentinfo" aria-label="Pied de page site">
@@ -811,7 +811,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="brand-inline" style="align-items:center;">
     <img class="logo-mobile" loading="lazy" src="/img/opti/logo.webp" alt="Logo Anime-Sama mini">
     <div>
-      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2026 Anime-Sama</span>
+      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2027 Anime-Sama</span>
       <div class="reserved" style="color:#6f8899;">Tous droits réservés</div>
     </div>
   </div>

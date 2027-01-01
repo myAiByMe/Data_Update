@@ -41,7 +41,7 @@
 <link rel="preload" href="/fonts/outfit-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tailwind.css?v=1792337070">
 <link rel="stylesheet" href="/css/defaut.css?v=1794182838">
-<link rel="stylesheet" href="/css/carte.css?v=1795521655">
+<link rel="stylesheet" href="/css/carte.css?v=1798719924">
 <!-- Fond d'écran choisi dans le footer (appliqué avant l'affichage pour éviter un flash) -->
 <script>try{var fondSite=localStorage.getItem('fondSite');if(fondSite)document.documentElement.setAttribute('data-fond',fondSite);}catch(e){}</script>
 <!-- jQuery & JS -->
@@ -103,7 +103,7 @@
     }
 
     // 03/12/2026 : Onclicka COUPÉ à la demande (pop-ups signalés). Pour le remettre : false.
-    var ONCLICKA_COUPE = false;   // 21/12/2026 : Onclicka remis à la demande de l'utilisateur
+    var ONCLICKA_COUPE = true;   // 31/12/2026 : recoupé à la demande (pop-ups signalés) ; remis du 21/12 au 31/12
 
     function lancer() {
         var zones = document.querySelectorAll('[data-adcash-zone]:not([data-adcash-lance]),[data-onclicka-zone]:not([data-adcash-lance])');
@@ -460,7 +460,7 @@ function panneauScan(nom, url) { oePanneau(nom, url, true); }
             <h3 class="oe-bloc-titre">Informations</h3>
                                                 <dl class="oe-infos">
                                 <dt>Chapitres</dt><dd>?</dd>
-                                <dt>En VF sur le site</dt><dd>11 chapitres · dernier ajout le 24/12/2026</dd>
+                                <dt>En VF sur le site</dt><dd>12 chapitres · dernier ajout le 31/12/2026</dd>
                             </dl>
                     </div>
         
@@ -715,7 +715,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 	
 </div>
 
-	<script>window.__CF$cv$params={r:'a72911acfee3e7fb',t:'MTc5ODcxNzg1MQ==',u:'01a2cbf049637268a413525320783f16',ut:'CtvW-4YX7u32WhGWIqPb_njep8uBugRiM9OIoM4A6QstGX9nbCOsxoMJ2iEredHDM6pJRbpB6zu0J5U21TCnOaVMzQAUSDDDIwBiEd7AjgOU8d46k4wY1LkwgQHErm1NMxMY8NTGWfFCgV49FZlaCPRslZikfTmTrY836c0KhLCZm0k3U5yML-QRPg23KFvsDA',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a72911acfee3e7fb',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+	<script>window.__CF$cv$params={r:'a731610df8b14c80',t:'MTc5ODgwNDk4OQ==',u:'01a2d121e5a171f896cabb25e4ff2778',ut:'CtIsG1BX7i0XloikrWAukVT2Tg-8kJCo-4wLMcHuUkt_JRhQOh82o4D9-CBMkSpm2-SnkAdZnQjppUJZsRm37Jm41LpAISDFx7aNUfzimvQEeNnpJc1t6bLak2_80-l94cZhh4RrFXo8weHty4dhsp1wdYLxBUnU3GMKu1nzpDFdlGQrRmREHLdCJrRsPkSOvQ',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a731610df8b14c80',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 
 	<footer>
 		<footer class="asn-footer" role="contentinfo" aria-label="Pied de page site">
@@ -772,7 +772,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="brand-inline" style="align-items:center;">
     <img class="logo-mobile" loading="lazy" src="/img/opti/logo.webp" alt="Logo Anime-Sama mini">
     <div>
-      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2026 Anime-Sama</span>
+      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2027 Anime-Sama</span>
       <div class="reserved" style="color:#6f8899;">Tous droits réservés</div>
     </div>
   </div>

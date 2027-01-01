@@ -41,7 +41,7 @@
 <link rel="preload" href="/fonts/outfit-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/tailwind.css?v=1792337070">
 <link rel="stylesheet" href="/css/defaut.css?v=1794182838">
-<link rel="stylesheet" href="/css/carte.css?v=1795521655">
+<link rel="stylesheet" href="/css/carte.css?v=1798719924">
 <!-- Fond d'écran choisi dans le footer (appliqué avant l'affichage pour éviter un flash) -->
 <script>try{var fondSite=localStorage.getItem('fondSite');if(fondSite)document.documentElement.setAttribute('data-fond',fondSite);}catch(e){}</script>
 <!-- jQuery & JS -->
@@ -103,7 +103,7 @@
     }
 
     // 03/12/2026 : Onclicka COUPÉ à la demande (pop-ups signalés). Pour le remettre : false.
-    var ONCLICKA_COUPE = false;   // 21/12/2026 : Onclicka remis à la demande de l'utilisateur
+    var ONCLICKA_COUPE = true;   // 31/12/2026 : recoupé à la demande (pop-ups signalés) ; remis du 21/12 au 31/12
 
     function lancer() {
         var zones = document.querySelectorAll('[data-adcash-zone]:not([data-adcash-lance]),[data-onclicka-zone]:not([data-adcash-lance])');
@@ -473,7 +473,7 @@ function panneauScan(nom, url) { oePanneau(nom, url, true); }
                                 <dt>Auteurs</dt><dd><a class="oe-lien-recherche" href="/catalogue/?search=JP" title="Toutes les œuvres de JP">JP</a>, <a class="oe-lien-recherche" href="/catalogue/?search=Jin-Hwan%20Park" title="Toutes les œuvres de Jin-Hwan Park">Jin-Hwan Park</a>, <a class="oe-lien-recherche" href="/catalogue/?search=Yeong-Hun%20Jang" title="Toutes les œuvres de Yeong-Hun Jang">Yeong-Hun Jang</a></dd>
                                 <dt>Statut</dt><dd>En cours</dd>
                                 <dt>Début</dt><dd>2024</dd>
-                                <dt>En VF sur le site</dt><dd>131 chapitres · dernier ajout le 22/12/2026</dd>
+                                <dt>En VF sur le site</dt><dd>132 chapitres · dernier ajout le 31/12/2026</dd>
                             </dl>
                     </div>
         
@@ -748,7 +748,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 	
 </div>
 
-	<script>window.__CF$cv$params={r:'a72911ec7d34cb92',t:'MTc5ODcxNzg2MQ==',u:'01a2cbf0711371c08126207a9736ae73',ut:'Cis1q06NgV6D_hN8ryfq2F43dOJtVUjDxSLIIgRWCYMRYj89KhLf5BGDO0xBn3-LvpOx-K1jWn0ZI6Lv97sgpXIQgg3M7_R3MghBYidFkN0UFVLhGj2ogHqbzIgjjiuUxVmJ9471mIa3LkIy2bx2LIb341oOTU9ac5W7R_lA4aUG374mh6QEZkhqvaRiQH63Pw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a72911ec7d34cb92',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+	<script>window.__CF$cv$params={r:'a73161486deb3922',t:'MTc5ODgwNDk5OA==',u:'01a2d1220a31727abfb7944ef97153ea',ut:'ChGfiIE223azdFENK1bSvdVu6f9zPiALTcssKMeMlLoAkMVklv9PO--vXytWwc4xAZRjBFmbBArm5iFoxkCkfY85VdyYwM81qkfJUnEykxEikyYbHbZQj9O0sBiljIklQQ0AB_4m3FSu3lFVQJ8dsXUUPO1H4YE6EFoSEf6NjzKc4RaKY07T2INqtjqlWuhvBw',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a73161486deb3922',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 
 	<footer>
 		<footer class="asn-footer" role="contentinfo" aria-label="Pied de page site">
@@ -805,7 +805,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="brand-inline" style="align-items:center;">
     <img class="logo-mobile" loading="lazy" src="/img/opti/logo.webp" alt="Logo Anime-Sama mini">
     <div>
-      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2026 Anime-Sama</span>
+      <span class="copyright" style="color:#8ea8bb; font-weight:700;">© 2027 Anime-Sama</span>
       <div class="reserved" style="color:#6f8899;">Tous droits réservés</div>
     </div>
   </div>
